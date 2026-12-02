@@ -225,7 +225,15 @@
       "revoked": false,
       "ownerName": "Subariyanto",
       "ownerEmail": "subariyantoss2@gmail.com"
+    },
+    {
+      "code": "FULL-Z4TE-Y387-VSW9",
+      "tier": "full",
+      "createdAt": "2026-09-29T01:14:14.047Z",
+      "usedBy": null,
+      "usedAt": null,
+      "revoked": false
     }
   ],
-  "updatedAt": "2026-11-20T21:32:54.491Z"
+  "updatedAt": "2026-12-02T06:25:00.000Z"
 }

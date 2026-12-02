@@ -564,8 +564,22 @@
       const filterEl = document.getElementById('kodeFilter');
       const infoEl = document.getElementById('kodeFilterInfo');
       if (!wrap) return;
+      const remoteAll = (typeof window !== 'undefined' && Array.isArray(window.REMOTE_CODES)) ? window.REMOTE_CODES : [];
+      const localKeys = new Set(all.map(c => String(c.code || '').toUpperCase()));
+      const remoteOnly = remoteAll.filter(c => c && c.code && !localKeys.has(String(c.code).toUpperCase()));
       if (!all.length) {
         if (infoEl) infoEl.textContent = '';
+        if (remoteOnly.length) {
+          wrap.innerHTML = '<div class="alert alert-warning mb-0"><i class="bi bi-cloud-download"></i> Daftar lokal kosong, tetapi gh-pages menyimpan <strong>' + remoteOnly.length + '</strong> kode. ' +
+            '<button class="btn btn-sm btn-warning ms-2" id="btnImportRemote">Impor sekarang</button></div>';
+          const b = document.getElementById('btnImportRemote');
+          if (b) b.addEventListener('click', () => {
+            Store.setGlobal(Codes.STORE_KEY, remoteAll.slice());
+            UI.toast('Impor ' + remoteAll.length + ' kode dari gh-pages.', 'success');
+            renderRandomList();
+          });
+          return;
+        }
         wrap.innerHTML = '<div class="text-center text-muted p-4"><div style="font-size:48px;opacity:.3">🔑</div><div class="mt-2">Belum ada kode random. Klik tombol di atas untuk generate.</div></div>';
         return;
       }
@@ -581,6 +595,7 @@
         return;
       }
       wrap.innerHTML = `
+        ${remoteOnly.length ? '<div class="alert alert-warning py-2 small d-flex flex-wrap align-items-center gap-2 mb-2"><i class="bi bi-cloud-download"></i><span>Ada <strong>' + remoteOnly.length + '</strong> kode di gh-pages yang belum ada di perangkat ini.</span><button class="btn btn-sm btn-warning" id="btnImportRemote">Impor</button></div>' : ''}
         <div class="d-flex justify-content-between align-items-center mb-2 flex-wrap gap-2">
           <div><strong>${list.length}</strong> kode ditampilkan${q ? ' (dari ' + all.length + ')' : ''}.</div>
           <div class="small text-muted">Aktif: ${all.filter(c=>!c.usedBy && !c.revoked).length} | Terpakai: ${all.filter(c=>c.usedBy).length} | Dicabut: ${all.filter(c=>c.revoked).length}</div>
@@ -640,6 +655,13 @@
           </table>
         </div>
       `;
+
+      const btnImport = document.getElementById('btnImportRemote');
+      if (btnImport) btnImport.addEventListener('click', () => {
+        Store.setGlobal(Codes.STORE_KEY, remoteAll.slice());
+        UI.toast('Impor ' + remoteAll.length + ' kode dari gh-pages.', 'success');
+        renderRandomList();
+      });
 
       wrap.querySelectorAll('button[data-copy]').forEach(b => b.addEventListener('click', async () => {
         const c = b.dataset.copy;

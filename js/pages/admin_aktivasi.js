@@ -997,6 +997,8 @@
       });
     }
 
+    window.__refreshKodeList = renderRandomList;
+
     renderRandomList();
     renderRegistry();
     initTabAkun();

@@ -49,7 +49,13 @@
       if (_syncInFlight) { _syncQueued = true; return; }
       try {
         _syncInFlight = window.GithubSync.pushIfConfigured(getCodes(), 'sync codes after admin op', { deletedCodes: getDeleted() });
-        await _syncInFlight;
+        const r = await _syncInFlight;
+        // Setelah merge-push, adopsi hasil gabungan ke lokal supaya daftar di
+        // device admin tidak ketinggalan kode yang dibuat device lain.
+        if (r && r.synced && Array.isArray(window.REMOTE_CODES) && window.REMOTE_CODES.length > getCodes().length) {
+          Store.setGlobal(STORE_KEY, window.REMOTE_CODES.slice());
+          if (typeof window.__refreshKodeList === 'function') { try { window.__refreshKodeList(); } catch (e) {} }
+        }
       } finally {
         _syncInFlight = null;
         if (_syncQueued) {

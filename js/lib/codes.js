@@ -7,6 +7,7 @@
 // SupabaseSync.verifyMasterCode (RPC verify_master_code). Ganti/cabut dari server.
 (function () {
   const STORE_KEY = 'activation_codes';
+  const TOMB_KEY = 'erhk2026_deleted_codes_v1';
   const APP_SLUG = 'e-rhk-pengawas';
 
   // Sesudah verifikasi server sukses, kode master di-cache sementara di sesi ini
@@ -16,6 +17,17 @@
   function normCode(s) { return String(s || '').toUpperCase().replace(/\s+/g, '').trim(); }
 
   function getCodes() { return Store.getGlobal(STORE_KEY, []) || []; }
+
+  // Tombstone: kode yang SENGAJA dihapus admin. Push ke gh-pages bersifat
+  // merge (tidak menghapus apa pun secara implisit), jadi penghapusan harus
+  // dikirim eksplisit lewat daftar ini.
+  function getDeleted() { return Store.getGlobal(TOMB_KEY, []) || []; }
+  function markDeleted(list) {
+    const cur = getDeleted();
+    const set = new Set(cur.map(x => normCode(x)));
+    (list || []).forEach(c => set.add(normCode(c)));
+    Store.setGlobal(TOMB_KEY, Array.from(set));
+  }
 
   // Debounce + serialize sync ke gh-pages (anti race condition).
   let _syncTimer = null;
@@ -36,7 +48,7 @@
       // Kalau ada push yang masih jalan, mark queued biar dijalankan setelahnya.
       if (_syncInFlight) { _syncQueued = true; return; }
       try {
-        _syncInFlight = window.GithubSync.pushIfConfigured(getCodes(), 'sync codes after admin op');
+        _syncInFlight = window.GithubSync.pushIfConfigured(getCodes(), 'sync codes after admin op', { deletedCodes: getDeleted() });
         await _syncInFlight;
       } finally {
         _syncInFlight = null;
@@ -417,11 +429,15 @@
   function deleteCode(code) {
     const c = normCode(code);
     const list = getCodes().filter(x => normCode(x.code) !== c);
+    markDeleted([c]);
     saveCodes(list);
   }
 
   function clearUsedAndRevoked() {
-    const list = getCodes().filter(x => !x.usedBy && !x.revoked);
+    const all = getCodes();
+    const list = all.filter(x => !x.usedBy && !x.revoked);
+    const kept = new Set(list.map(x => normCode(x.code)));
+    markDeleted(all.filter(x => !kept.has(normCode(x.code))).map(x => x.code));
     saveCodes(list);
   }
 
@@ -498,6 +514,7 @@
     verifyMasterCode,
     isVerifiedMaster,
     STORE_KEY,
+    TOMB_KEY,
     SETTINGS_KEY,
     normCode,
     getCodes, saveCodes,
@@ -509,6 +526,7 @@
     consumeCode,
     addNewCode, addNewCodesBatch,
     revokeCode, deleteCode, clearUsedAndRevoked,
+    getDeleted, markDeleted,
     setNote,
     getPurchaseSettings, savePurchaseSettings,
     normalizeWa, buildWaLink, fillTemplate,

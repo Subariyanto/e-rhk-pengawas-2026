@@ -1,6 +1,6 @@
 // Service worker — network-first untuk file aplikasi sendiri (selalu update),
 // cache-first untuk CDN. Kalau gagal network, fallback ke cache (offline-friendly).
-const CACHE = 'erhk-2026-v16-2026-12-02-cari-kode';
+const CACHE = 'erhk-2026-v17-2026-12-02-push-merge-aman';
 const SHELL = [
   './',
   './index.html',

@@ -151,16 +151,47 @@
     return data;
   }
 
+  function normKey(c) { return String((c && c.code) || '').toUpperCase(); }
+
+  // Gabungkan daftar lokal dengan yang ada di gh-pages.
+  // ATURAN: kode yang hanya ada di remote TIDAK dihapus (mencegah data hilang
+  // ketika device ini punya daftar lama/parsial). Penghapusan harus eksplisit
+  // lewat opts.deletedCodes (tombstone).
+  function mergeWithRemote(localArr, remoteArr, opts) {
+    const o = opts || {};
+    const byCode = new Map();
+    (remoteArr || []).forEach(c => { if (normKey(c)) byCode.set(normKey(c), Object.assign({}, c)); });
+    (localArr || []).forEach(c => {
+      if (!normKey(c)) return;
+      const prev = byCode.get(normKey(c)) || {};
+      const next = Object.assign({}, prev, c);
+      // Status "sudah dipakai" tidak boleh hilang gara-gara daftar lokal basi.
+      if (prev.usedBy && !c.usedBy) { next.usedBy = prev.usedBy; next.usedAt = prev.usedAt || c.usedAt; }
+      if (prev.revoked && !c.revoked) next.revoked = true;
+      byCode.set(normKey(c), next);
+    });
+    (o.deletedCodes || []).forEach(code => byCode.delete(normKey({ code })));
+    return Array.from(byCode.values());
+  }
+
   // Push current local codes ke gh-pages (kalau PAT terkonfigurasi).
   // Best-effort: kalau gagal, log warning tapi local op tetap berhasil.
-  async function pushIfConfigured(codesArray, message) {
+  // Default MERGE (aman): push tidak akan menghapus kode milik device lain.
+  async function pushIfConfigured(codesArray, message, opts) {
     if (!hasPAT()) return { synced: false, reason: 'no-pat' };
+    const o = opts || {};
     try {
-      await writeAuth(codesArray, message);
+      let out = (codesArray || []).slice();
+      if (o.merge !== false) {
+        let rem = [];
+        try { const cur = await readPublic(); if (cur && Array.isArray(cur.codes)) rem = cur.codes; } catch (e) { rem = []; }
+        out = mergeWithRemote(out, rem, o);
+      }
+      await writeAuth(out, message);
       // Refresh local cache dari yang baru saja kita push
-      window.REMOTE_CODES = codesArray.slice();
+      window.REMOTE_CODES = out.slice();
       window.REMOTE_CODES_UPDATED_AT = new Date().toISOString();
-      return { synced: true };
+      return { synced: true, count: out.length };
     } catch (e) {
       console.error('[GithubSync] push failed:', e.message);
       return { synced: false, reason: 'error', error: e.message };
@@ -170,7 +201,7 @@
   window.GithubSync = {
     REPO_OWNER, REPO_NAME, REPO_BRANCH, CODES_PATH,
     getPAT, setPAT, clearPAT, hasPAT,
-    readPublic, writeAuth, testPAT,
+    readPublic, writeAuth, testPAT, mergeWithRemote,
     refreshFromPublic, pushIfConfigured,
   };
 })();

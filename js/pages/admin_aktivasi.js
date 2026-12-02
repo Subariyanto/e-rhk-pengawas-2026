@@ -484,9 +484,9 @@
         const confirmWipe = await UI.confirmDialog(
           '⚠️ BAHAYA!\n\n' +
           'Daftar kode lokal di device ini KOSONG (0 kode), tapi di gh-pages ada ' + remoteCount + ' kode.\n\n' +
-          'Kalau push sekarang, ' + remoteCount + ' kode di gh-pages akan TERHAPUS dan diganti dengan kosong.\n\n' +
+          'Push dari device tanpa data akan menggabungkan, tapi kode yang tidak Anda hapus eksplisit akan tetap dipertahankan.\n\n' +
           'Sebaiknya klik "Tarik dari gh-pages" dulu untuk download data dari cloud, baru push.\n\n' +
-          'Tetap mau push (akan menghapus kode di gh-pages)?'
+          'Tetap mau push?'
         );
         if (!confirmWipe) {
           status.innerHTML = '<div class="alert alert-secondary mb-0"><i class="bi bi-info-circle"></i> Push dibatalkan untuk mencegah data hilang.</div>';
@@ -494,19 +494,20 @@
         }
       } else if (list.length < remoteCount && remoteCount > 0) {
         const confirmShrink = await UI.confirmDialog(
-          '⚠️ Daftar lokal (' + list.length + ' kode) lebih sedikit dari gh-pages (' + remoteCount + ' kode).\n\n' +
-          'Push akan mengganti data gh-pages dengan data lokal. ' + (remoteCount - list.length) + ' kode di gh-pages akan hilang.\n\n' +
-          'Tetap lanjut?'
+          'ℹ️ Daftar lokal (' + list.length + ' kode) lebih sedikit dari gh-pages (' + remoteCount + ' kode).\n\n' +
+          'Push TIDAK akan menghapus kode di gh-pages — sistem menggabungkan (merge) keduanya. Kode yang hanya ada di gh-pages tetap aman.\n\n' +
+          'Kalau memang ingin menghapus, gunakan tombol Hapus per kode.\n\n' +
+          'Lanjut push sekarang?'
         );
         if (!confirmShrink) {
           status.innerHTML = '<div class="alert alert-secondary mb-0"><i class="bi bi-info-circle"></i> Push dibatalkan.</div>';
           return;
         }
       }
-      status.innerHTML = '<div class="alert alert-info mb-0"><i class="bi bi-arrow-up-circle"></i> Push ' + list.length + ' kode lokal ke gh-pages...</div>';
-      const r = await window.GithubSync.pushIfConfigured(list, 'manual push from admin');
+      status.innerHTML = '<div class="alert alert-info mb-0"><i class="bi bi-arrow-up-circle"></i> Push ' + list.length + ' kode lokal + merge dengan gh-pages...</div>';
+      const r = await window.GithubSync.pushIfConfigured(list, 'manual push from admin', { deletedCodes: (Codes.getDeleted ? Codes.getDeleted() : []) });
       if (r.synced) {
-        status.innerHTML = '<div class="alert alert-success mb-0"><i class="bi bi-cloud-check"></i> Berhasil push ' + list.length + ' kode. Sinkron di semua device dalam ~30 detik (cache GitHub).</div>';
+        status.innerHTML = '<div class="alert alert-success mb-0"><i class="bi bi-cloud-check"></i> Berhasil push. Total ' + (r.count || list.length) + ' kode di gh-pages. Sinkron di semua device dalam ~30 detik (cache GitHub).</div>';
         UI.toast('Push berhasil.');
         refreshSyncInfo();
       } else {

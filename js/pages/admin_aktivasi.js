@@ -121,6 +121,12 @@
                 <button class="btn btn-sm btn-warning" id="btnExportBundle"><i class="bi bi-cloud-arrow-up"></i> Export untuk Bundled (cross-device)</button>
               </div>
             </div>
+            <div class="row g-2 align-items-center mb-2">
+              <div class="col-md-5">
+                <input id="kodeFilter" class="form-control form-control-sm" placeholder="Cari kode / tier / status / pemilik / catatan…" autocomplete="off" />
+              </div>
+              <div class="col-md-7 small text-muted" id="kodeFilterInfo"></div>
+            </div>
             <div id="randomList"></div>
           </div></div>
         </div>
@@ -535,18 +541,46 @@
     }
 
     // ===== Tab Kode Tier (Random) =====
+    // Pencarian: cocokkan semua kata kunci pada kode/tier/status/pemilik/catatan.
+    function matchAllTokens(hay, q) {
+      const tokens = String(q || '').toUpperCase().split(/\s+/).filter(Boolean);
+      if (!tokens.length) return true;
+      const H = String(hay || '').toUpperCase();
+      return tokens.every(t => H.indexOf(t) >= 0);
+    }
+
+    function kodeHaystack(c) {
+      const status = c.revoked ? 'DICABUT REVOKED' : (c.usedBy ? 'TERPAKAI DIPAKAI USED' : 'AKTIF TERSEDIA ACTIVE');
+      return [c.code, c.tier === 'trial' ? 'TRIAL' : 'FULL', status, ownerLabel(c), c.note,
+        c.ownerName, c.ownerNip, c.ownerEmail, c.usedBy].filter(Boolean).join(' ');
+    }
+
     function renderRandomList() {
-      const list = Codes.getCodes();
+      const all = Codes.getCodes();
       const wrap = document.getElementById('randomList');
+      const filterEl = document.getElementById('kodeFilter');
+      const infoEl = document.getElementById('kodeFilterInfo');
       if (!wrap) return;
-      if (!list.length) {
+      if (!all.length) {
+        if (infoEl) infoEl.textContent = '';
         wrap.innerHTML = '<div class="text-center text-muted p-4"><div style="font-size:48px;opacity:.3">🔑</div><div class="mt-2">Belum ada kode random. Klik tombol di atas untuk generate.</div></div>';
         return;
       }
+      const q = String((filterEl && filterEl.value) || '').trim();
+      const list = q ? all.filter(c => matchAllTokens(kodeHaystack(c), q)) : all.slice();
+      if (infoEl) {
+        infoEl.textContent = q
+          ? ('Menampilkan ' + list.length + ' dari ' + all.length + ' kode.')
+          : (all.length + ' kode tersimpan.');
+      }
+      if (!list.length) {
+        wrap.innerHTML = '<div class="text-center text-muted p-4"><div style="font-size:40px;opacity:.3">🔍</div><div class="mt-2">Tidak ada kode yang cocok dengan pencarian <strong>' + U.escapeHtml(q) + '</strong>.</div></div>';
+        return;
+      }
       wrap.innerHTML = `
-        <div class="d-flex justify-content-between align-items-center mb-2">
-          <div><strong>${list.length}</strong> kode tersimpan.</div>
-          <div class="small text-muted">Aktif: ${list.filter(c=>!c.usedBy && !c.revoked).length} | Terpakai: ${list.filter(c=>c.usedBy).length} | Dicabut: ${list.filter(c=>c.revoked).length}</div>
+        <div class="d-flex justify-content-between align-items-center mb-2 flex-wrap gap-2">
+          <div><strong>${list.length}</strong> kode ditampilkan${q ? ' (dari ' + all.length + ')' : ''}.</div>
+          <div class="small text-muted">Aktif: ${all.filter(c=>!c.usedBy && !c.revoked).length} | Terpakai: ${all.filter(c=>c.usedBy).length} | Dicabut: ${all.filter(c=>c.revoked).length}</div>
         </div>
         <div class="table-responsive" style="max-height:520px;">
           <table class="table table-sm table-hover align-middle mb-0">
@@ -951,6 +985,16 @@
         }
       });
     });
+
+    // Pencarian di tab Kode Tier (live filter saat mengetik).
+    const kodeFilterEl = document.getElementById('kodeFilter');
+    if (kodeFilterEl) {
+      kodeFilterEl.addEventListener('input', renderRandomList);
+      kodeFilterEl.addEventListener('search', renderRandomList);
+      kodeFilterEl.addEventListener('keydown', (e) => {
+        if (e.key === 'Escape') { kodeFilterEl.value = ''; renderRandomList(); }
+      });
+    }
 
     renderRandomList();
     renderRegistry();

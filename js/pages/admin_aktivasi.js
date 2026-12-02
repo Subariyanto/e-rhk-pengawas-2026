@@ -510,6 +510,8 @@
         status.innerHTML = '<div class="alert alert-success mb-0"><i class="bi bi-cloud-check"></i> Berhasil push. Total ' + (r.count || list.length) + ' kode di gh-pages. Sinkron di semua device dalam ~30 detik (cache GitHub).</div>';
         UI.toast('Push berhasil.');
         refreshSyncInfo();
+      } else if (r.reason === 'remote-unreadable') {
+        status.innerHTML = '<div class="alert alert-warning mb-0"><i class="bi bi-exclamation-triangle"></i> Push dibatalkan: daftar kode di gh-pages tidak bisa dibaca (jaringan/cache). Tidak ada yang diubah. Coba lagi sebentar.</div>';
       } else {
         status.innerHTML = '<div class="alert alert-danger mb-0"><i class="bi bi-x-circle"></i> Gagal: ' + U.escapeHtml(r.error || r.reason) + '</div>';
       }

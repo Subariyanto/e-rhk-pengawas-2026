@@ -183,8 +183,14 @@
     try {
       let out = (codesArray || []).slice();
       if (o.merge !== false) {
-        let rem = [];
-        try { const cur = await readPublic(); if (cur && Array.isArray(cur.codes)) rem = cur.codes; } catch (e) { rem = []; }
+        let rem = null;
+        try {
+          const cur = await readPublic();
+          if (cur && Array.isArray(cur.codes)) rem = cur.codes;
+        } catch (e) { rem = null; }
+        // Fail-safe: kalau remote tidak terbaca, JANGAN push (bisa menimpa
+        // seluruh kode di gh-pages dengan daftar lokal yang parsial).
+        if (rem === null) return { synced: false, reason: 'remote-unreadable' };
         out = mergeWithRemote(out, rem, o);
       }
       await writeAuth(out, message);

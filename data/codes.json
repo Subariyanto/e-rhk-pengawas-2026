@@ -1054,7 +1054,8 @@
       "createdAt": "2026-09-29T01:14:14.047Z",
       "usedBy": null,
       "usedAt": null,
-      "revoked": false
+      "revoked": false,
+      "note": "Emi Rosidah"
     },
     {
       "code": "FULL-Z5J2-PUTY-GL7T",
@@ -1124,7 +1125,34 @@
       "usedBy": null,
       "usedAt": null,
       "revoked": false
+    },
+    {
+      "code": "FULL-SBYE-234V-FF4G",
+      "tier": "full",
+      "createdAt": "2026-12-08T02:33:26.677Z",
+      "usedBy": null,
+      "usedAt": null,
+      "revoked": false,
+      "note": "Nurchasanah"
+    },
+    {
+      "code": "FULL-B8D4-XGZ8-549H",
+      "tier": "full",
+      "createdAt": "2026-12-06T01:56:29.879Z",
+      "usedBy": null,
+      "usedAt": null,
+      "revoked": false,
+      "note": "Lumajang"
+    },
+    {
+      "code": "FULL-JTPH-YN7V-BXHU",
+      "tier": "full",
+      "createdAt": "2026-12-06T01:42:15.324Z",
+      "usedBy": null,
+      "usedAt": null,
+      "revoked": false,
+      "note": "Lumajang"
     }
   ],
-  "updatedAt": "2026-12-09T10:06:22.882Z"
+  "updatedAt": "2026-12-10T22:40:12.864Z"
 }

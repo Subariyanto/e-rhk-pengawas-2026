@@ -1167,8 +1167,9 @@
       "createdAt": "2026-12-11T11:01:24.449Z",
       "usedBy": null,
       "usedAt": null,
-      "revoked": false
+      "revoked": false,
+      "note": "Afifatus Jember"
     }
   ],
-  "updatedAt": "2026-12-11T11:01:26.276Z"
+  "updatedAt": "2026-12-11T11:01:37.617Z"
 }

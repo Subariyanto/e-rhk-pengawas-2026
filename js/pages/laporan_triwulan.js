@@ -9,27 +9,30 @@
       const allKegiatan = Store.get('kegiatan', []) || [];
       const allRhk = Page.MasterRHK.get();
       const stats = (twKey) => {
-        const rhks = allRhk.filter(r => r.triwulan === twKey);
+        const rhks = twKey === 'TAHUNAN' ? allRhk : allRhk.filter(r => r.triwulan === twKey);
         const ids = new Set(rhks.map(r => r.id));
         const kegs = allKegiatan.filter(k => ids.has(k.rhk_id));
         return { rhks: rhks.length, kegs: kegs.length };
       };
       const cards = [
+        { tw: 'TAHUNAN', label: 'Laporan Lengkap Satu Tahun', bulan: 'Januari – Desember', icon: 'bi-calendar-range-fill', warna: '#164E63', accent: '#0891B2' },
         { tw: 'I',        label: 'Triwulan I',        bulan: 'Jan – Mar',  icon: 'bi-1-circle-fill',  warna: '#1E2A5A', accent: '#3B5BB8' },
         { tw: 'II',       label: 'Triwulan II',       bulan: 'Apr – Jun',  icon: 'bi-2-circle-fill',  warna: '#0F766E', accent: '#14B8A6' },
         { tw: 'III',      label: 'Triwulan III',      bulan: 'Jul – Sep',  icon: 'bi-3-circle-fill',  warna: '#92400E', accent: '#F59E0B' },
         { tw: 'IV',       label: 'Triwulan IV',       bulan: 'Okt – Des',  icon: 'bi-4-circle-fill',  warna: '#7C2D12', accent: '#DC2626' },
         { tw: 'TAMBAHAN', label: 'Kinerja Tambahan',  bulan: 'Sepanjang Tahun', icon: 'bi-stars',         warna: '#581C87', accent: '#A855F7' },
       ];
-      UI.shell('Laporan Triwulan', `
+      UI.shell('Laporan Triwulan & Tahunan', `
         <div class="alert alert-light border d-flex align-items-center gap-2">
           <i class="bi bi-info-circle text-success fs-5"></i>
-          <div>Pilih triwulan untuk membuat laporan lengkap kegiatan selama satu triwulan. Laporan otomatis disusun dari Master RHK + Data Kegiatan + Identitas Pengawas.</div>
+          <div>Pilih Laporan Lengkap Satu Tahun untuk menggabungkan Triwulan I–IV dan Kinerja Tambahan, atau pilih laporan per triwulan. Laporan otomatis disusun dari Master RHK + Data Kegiatan + Identitas Pengawas.</div>
         </div>
         <div class="row g-3">
           ${cards.map(c => {
             const s = stats(c.tw);
-            const pct = s.rhks ? Math.round((s.kegs > 0 ? Math.min(s.kegs / s.rhks, 1) : 0) * 100) : 0;
+            const idsTerlaksana = new Set(allKegiatan.map(k => k.rhk_id));
+            const rhksCard = c.tw === 'TAHUNAN' ? allRhk : allRhk.filter(r => r.triwulan === c.tw);
+            const pct = s.rhks ? Math.round(rhksCard.filter(r => idsTerlaksana.has(r.id)).length / s.rhks * 100) : 0;
             return `
             <div class="col-md-6 col-lg-4">
               <a class="card text-decoration-none h-100 tw-card" href="#/laporan-triwulan?tw=${c.tw}" style="border:none;overflow:hidden;box-shadow:0 4px 14px rgba(30,42,90,.08);transition:transform .15s ease, box-shadow .15s ease;">
@@ -38,7 +41,7 @@
                   <div style="position:relative;z-index:1;">
                     <div style="font-size:11pt;opacity:.85;letter-spacing:1px;text-transform:uppercase;">${c.bulan}</div>
                     <div style="font-size:22pt;font-weight:700;line-height:1.1;margin-top:4px;">${c.label}</div>
-                    <div style="font-size:10pt;opacity:.85;margin-top:2px;">Tahun 2026</div>
+                    <div style="font-size:10pt;opacity:.85;margin-top:2px;">Tahun ${U.escapeHtml(Store.activePeriode())}</div>
                   </div>
                 </div>
                 <div class="card-body py-3 px-3" style="color:var(--bs-body-color);">
@@ -76,9 +79,9 @@
     const masterRhk = Page.MasterRHK.get();
     const allKegiatan = Store.get('kegiatan', []) || [];
     const idn = Page.Identitas.get();
-    const u = Auth.currentUser();
+    const tahun = Store.activePeriode();
 
-    const rhks = masterRhk.filter(r => r.triwulan === tw);
+    const rhks = tw === 'TAHUNAN' ? masterRhk : masterRhk.filter(r => r.triwulan === tw);
     if (!rhks.length) {
       UI.shell('Laporan ' + labelTW(tw), `
         <div class="alert alert-warning">Tidak ada RHK untuk ${labelTW(tw)}.</div>
@@ -92,14 +95,14 @@
 
     UI.shell('Laporan ' + labelTW(tw), `
       <div class="d-flex flex-wrap gap-2 mb-3 no-print">
-        <a class="btn btn-outline-secondary" href="#/laporan-triwulan"><i class="bi bi-arrow-left"></i> Pilih Triwulan</a>
+        <a class="btn btn-outline-secondary" href="#/laporan-triwulan"><i class="bi bi-arrow-left"></i> Pilih Laporan</a>
         <button class="btn btn-success" id="btnPrint"><i class="bi bi-printer"></i> Cetak</button>
         <div class="dropdown">
           <button class="btn btn-success dropdown-toggle" data-bs-toggle="dropdown">
             <i class="bi bi-download"></i> Download
           </button>
           <ul class="dropdown-menu">
-            <li><a class="dropdown-item" href="#" id="btnDocx"><i class="bi bi-file-earmark-word"></i> Word (.docx)</a></li>
+            <li><a class="dropdown-item" href="#" id="btnDocx"><i class="bi bi-file-earmark-word"></i> Word (.doc)</a></li>
             <li><a class="dropdown-item" href="#" id="btnPdf"><i class="bi bi-file-earmark-pdf"></i> PDF</a></li>
             <li><a class="dropdown-item" href="#" id="btnHtml"><i class="bi bi-filetype-html"></i> HTML (printable)</a></li>
           </ul>
@@ -107,20 +110,20 @@
       </div>
 
       <div class="alert alert-light border no-print">
-        <strong>${labelTW(tw)} Tahun 2026</strong> · ${rhks.length} RHK · ${countKegiatan(rhks, allKegiatan)} kegiatan terkait
+        <strong>${labelTW(tw)} Tahun ${U.escapeHtml(tahun)}</strong> · ${rhks.length} RHK · ${countKegiatan(rhks, allKegiatan)} kegiatan terkait
       </div>
 
       <div id="docContainer">${docHTML}</div>
     `);
 
-    document.getElementById('btnPrint').addEventListener('click', () => showPrintDialog());
+    document.getElementById('btnPrint').addEventListener('click', () => GenPDF.printHTML(docHTML));
     document.getElementById('btnDocx').addEventListener('click', async (e) => {
       e.preventDefault();
       UI.toast('Membuat Word… mohon tunggu.');
       try {
         const parts = splitDocPages(docHTML);
-        const blob = GenDOCX.htmlToWordDocBlob(parts, 'Laporan ' + labelTW(tw) + ' 2026');
-        U.downloadBlob(blob, U.sanitizeFilename('Laporan_' + labelTW(tw) + '_2026') + '.doc');
+        const blob = GenDOCX.htmlToWordDocBlob(parts, 'Laporan ' + labelTW(tw) + ' ' + tahun);
+        U.downloadBlob(blob, U.sanitizeFilename('Laporan_' + labelTW(tw) + '_' + tahun) + '.doc');
       } catch (err) {
         UI.toast('Gagal export Word: ' + err.message, 'danger');
       }
@@ -130,7 +133,7 @@
       UI.toast('Membuat PDF… mohon tunggu.');
       try {
         const blob = await GenPDF.htmlToPdfBlob(docHTML);
-        U.downloadBlob(blob, U.sanitizeFilename('Laporan_' + labelTW(tw) + '_2026') + '.pdf');
+        U.downloadBlob(blob, U.sanitizeFilename('Laporan_' + labelTW(tw) + '_' + tahun) + '.pdf');
       } catch (err) {
         UI.toast('PDF gagal, fallback ke print: ' + err.message, 'warning');
         GenPDF.printHTML(docHTML);
@@ -138,11 +141,12 @@
     });
     document.getElementById('btnHtml').addEventListener('click', (e) => {
       e.preventDefault();
-      GenPDF.htmlAsPrintable(docHTML, 'Laporan_' + labelTW(tw) + '_2026');
+      GenPDF.htmlAsPrintable(docHTML, 'Laporan_' + labelTW(tw) + '_' + tahun);
     });
   }
 
   function labelTW(tw) {
+    if (tw === 'TAHUNAN') return 'Tahunan';
     return tw === 'TAMBAHAN' ? 'Kinerja Tambahan' : 'Triwulan ' + tw;
   }
 
@@ -178,11 +182,11 @@
     const totalKegiatan = countKegiatan(rhks, allKegiatan);
     const rhkTerlaksana = rhks.filter(r => (kegByRhk[r.id] || []).length).length;
     const rhkBelum = rhks.length - rhkTerlaksana;
-    const tahun = 2026;
+    const tahun = U.escapeHtml(Store.activePeriode());
     const madrasahList = Store.get('madrasah', []) || [];
     const persentase = rhks.length ? Math.round(rhkTerlaksana / rhks.length * 100) : 0;
     const labelLower = labelTW(tw).toLowerCase();
-    const periodeBulan = (tw === 'I' ? 'Januari–Maret' : tw === 'II' ? 'April–Juni' : tw === 'III' ? 'Juli–September' : tw === 'IV' ? 'Oktober–Desember' : 'sepanjang Tahun');
+    const periodeBulan = (tw === 'TAHUNAN' ? 'Januari–Desember' : tw === 'I' ? 'Januari–Maret' : tw === 'II' ? 'April–Juni' : tw === 'III' ? 'Juli–September' : tw === 'IV' ? 'Oktober–Desember' : 'sepanjang Tahun');
 
     // ===== HALAMAN 1: COVER (tanpa kop & logo) =====
     const cover = `
@@ -342,6 +346,16 @@
           <tr><td>Persentase capaian RHK</td><td style="text-align:center;"><strong>${persentase}%</strong></td></tr>
         </table>
 
+        ${tw === 'TAHUNAN' ? `<h3>Rekapitulasi Triwulan I–IV dan Kinerja Tambahan</h3>
+        <table class="fmt" style="width:100%;font-size:11pt;">
+          <thead><tr><th>Periode</th><th>RHK</th><th>Terlaksana</th><th>Kegiatan</th><th>Capaian RHK</th></tr></thead>
+          <tbody>${['I', 'II', 'III', 'IV', 'TAMBAHAN'].map(key => {
+            const list = rhks.filter(r => r.triwulan === key);
+            const done = list.filter(r => (kegByRhk[r.id] || []).length).length;
+            return `<tr><td>${labelTW(key)}</td><td>${list.length}</td><td>${done}</td><td>${countKegiatan(list, allKegiatan)}</td><td>${list.length ? Math.round(done / list.length * 100) : 0}%</td></tr>`;
+          }).join('')}</tbody>
+        </table>` : ''}
+
         <h3>C. Daftar RHK ${labelTW(tw)}</h3>
         <table class="fmt" style="width:100%;font-size:11pt;">
           <thead>
@@ -407,19 +421,19 @@
         <h3>B. Permasalahan</h3>
         ${allKendala.length ? `<p style="text-align:justify;">Beberapa permasalahan yang ditemukan selama pelaksanaan ${labelTW(tw)} antara lain:</p>
         <ol style="text-align:justify;">
-          ${allKendala.slice(0, 10).map(x => `<li><strong>${U.escapeHtml(x.rhk.id)}:</strong> ${U.nl2br(x.val)}</li>`).join('')}
+          ${(tw === 'TAHUNAN' ? allKendala : allKendala.slice(0, 10)).map(x => `<li><strong>${U.escapeHtml(x.rhk.id)}:</strong> ${U.nl2br(x.val)}</li>`).join('')}
         </ol>` : `<p style="text-align:justify;">Pada ${labelTW(tw)} ini secara umum tidak ditemukan permasalahan signifikan yang menghambat pelaksanaan tugas kepengawasan. Beberapa kondisi minor di lapangan dapat ditangani dengan koordinasi yang baik.</p>`}
 
         <h3>C. Solusi</h3>
         ${allSolusi.length ? `<p style="text-align:justify;">Beberapa solusi yang telah ditempuh untuk menangani permasalahan tersebut:</p>
         <ol style="text-align:justify;">
-          ${allSolusi.slice(0, 10).map(x => `<li><strong>${U.escapeHtml(x.rhk.id)}:</strong> ${U.nl2br(x.val)}</li>`).join('')}
+          ${(tw === 'TAHUNAN' ? allSolusi : allSolusi.slice(0, 10)).map(x => `<li><strong>${U.escapeHtml(x.rhk.id)}:</strong> ${U.nl2br(x.val)}</li>`).join('')}
         </ol>` : `<p style="text-align:justify;">Solusi yang ditempuh secara umum berupa penguatan koordinasi, pendampingan intensif, dan pemanfaatan teknologi komunikasi untuk efisiensi pelaksanaan tugas.</p>`}
 
         <h3>D. Tindak Lanjut</h3>
         ${allTindak.length ? `<p style="text-align:justify;">Tindak lanjut atas pelaksanaan kegiatan ${labelTW(tw)} antara lain:</p>
         <ol style="text-align:justify;">
-          ${allTindak.slice(0, 10).map(x => `<li><strong>${U.escapeHtml(x.rhk.id)}:</strong> ${U.nl2br(x.val)}</li>`).join('')}
+          ${(tw === 'TAHUNAN' ? allTindak : allTindak.slice(0, 10)).map(x => `<li><strong>${U.escapeHtml(x.rhk.id)}:</strong> ${U.nl2br(x.val)}</li>`).join('')}
         </ol>` : `<p style="text-align:justify;">Tindak lanjut yang akan dilaksanakan pada periode berikutnya meliputi: (1) pemantauan implementasi rekomendasi pada madrasah binaan; (2) pendampingan berkelanjutan; (3) penyusunan laporan periodik; dan (4) koordinasi dengan stakeholder terkait.</p>`}
       </div>
     `;
@@ -545,7 +559,7 @@
       <div class="doc-page">
         ${introHtml || ''}
         <h4 style="margin:8px 0 4px;color:#1E2A5A;">${idx}. ${U.escapeHtml(rhk.id)} — ${U.escapeHtml(rhk.nama_eviden)}</h4>
-        <div class="text-muted small" style="margin-bottom:10px;font-size:11pt;">${rhk.jenis_kinerja || 'Utama'} · ${kegList.length} kegiatan terkait</div>
+        <div class="text-muted small" style="margin-bottom:10px;font-size:11pt;">${U.escapeHtml(rhk.jenis_kinerja || 'Utama')} · ${U.escapeHtml(labelTW(rhk.triwulan))} · ${kegList.length} kegiatan terkait</div>
 
         <table class="fmt" style="width:100%;margin-bottom:10px;font-size:11pt;">
           <tr><td style="width:30%"><strong>RHK Atasan yang Diintervensi</strong></td><td>${U.nl2br(rhk.rhk_atasan_intervensi || '-')}</td></tr>
@@ -585,10 +599,8 @@
 
   // Split combined doc HTML into individual page HTMLs for DOCX builder
   function splitDocPages(html) {
-    const pages = [];
-    const regex = /<div class="doc-page">[\s\S]*?<\/div>\s*(?=<div class="doc-page"|$)/g;
-    let m;
-    while ((m = regex.exec(html)) !== null) pages.push(m[0]);
-    return pages.length ? pages : [html];
+    // Split only at top-level document page markers; retain the cover and nested content.
+    return html.split(/(?=<div class="doc-page(?: doc-cover)?">)/)
+      .filter(part => part.trim());
   }
 })();

@@ -23,6 +23,8 @@ vm.runInNewContext(fs.readFileSync('js/pages/laporan_triwulan.js','utf8'),ctx);
  ctx.Page.LaporanTriwulan();
  assert.match(output,/Laporan Lengkap Satu Tahun/);
  assert.match(output,/tw=TAHUNAN/);
+ const order = [...output.matchAll(/href="#\/laporan-triwulan\?tw=([^"]+)"/g)].map(m=>m[1]);
+ assert.deepEqual(order, ['I','II','III','IV','TAMBAHAN','TAHUNAN']);
  assert.match(output,/Tahun 2027/);
  ctx.location.hash='#/laporan-triwulan?tw=TAHUNAN';ctx.Page.LaporanTriwulan();
  assert.equal(title,'Laporan Tahunan');

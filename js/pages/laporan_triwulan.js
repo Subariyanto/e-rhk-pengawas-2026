@@ -15,12 +15,12 @@
         return { rhks: rhks.length, kegs: kegs.length };
       };
       const cards = [
-        { tw: 'TAHUNAN', label: 'Laporan Lengkap Satu Tahun', bulan: 'Januari – Desember', icon: 'bi-calendar-range-fill', warna: '#164E63', accent: '#0891B2' },
         { tw: 'I',        label: 'Triwulan I',        bulan: 'Jan – Mar',  icon: 'bi-1-circle-fill',  warna: '#1E2A5A', accent: '#3B5BB8' },
         { tw: 'II',       label: 'Triwulan II',       bulan: 'Apr – Jun',  icon: 'bi-2-circle-fill',  warna: '#0F766E', accent: '#14B8A6' },
         { tw: 'III',      label: 'Triwulan III',      bulan: 'Jul – Sep',  icon: 'bi-3-circle-fill',  warna: '#92400E', accent: '#F59E0B' },
         { tw: 'IV',       label: 'Triwulan IV',       bulan: 'Okt – Des',  icon: 'bi-4-circle-fill',  warna: '#7C2D12', accent: '#DC2626' },
         { tw: 'TAMBAHAN', label: 'Kinerja Tambahan',  bulan: 'Sepanjang Tahun', icon: 'bi-stars',         warna: '#581C87', accent: '#A855F7' },
+        { tw: 'TAHUNAN', label: 'Laporan Lengkap Satu Tahun', bulan: 'Januari – Desember', icon: 'bi-calendar-range-fill', warna: '#164E63', accent: '#0891B2' },
       ];
       UI.shell('Laporan Triwulan & Tahunan', `
         <div class="alert alert-light border d-flex align-items-center gap-2">

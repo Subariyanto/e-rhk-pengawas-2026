@@ -6,6 +6,8 @@
     const s = Codes.getPurchaseSettings();
 
     UI.shell('Pengaturan Pembelian', `
+      ${UI.adminHeader('kode')}
+      <h5>Pengaturan pembelian &amp; template WhatsApp</h5>
       <div class="alert alert-info small mb-3">
         <i class="bi bi-info-circle"></i> <strong>Penting tentang penyimpanan:</strong>
         Pengaturan ini disimpan di <strong>browser Bapak/Ibu saja</strong> (localStorage device ini). User lain yang buka <code>#/beli-lisensi</code> dari HP/laptop mereka <strong>tidak otomatis melihat nomor WA Bapak</strong>.

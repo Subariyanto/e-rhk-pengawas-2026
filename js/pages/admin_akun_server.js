@@ -47,7 +47,9 @@
     const ready = !!(window.SupabaseSync && typeof SupabaseSync.adminListAccounts === 'function');
     const appSlug = (window.SupabaseSync && SupabaseSync.APP_SLUG) || 'e-rhk-pengawas';
 
-    UI.shell('Akun & Kode Server', `
+    UI.shell('Kelola Akun', `
+      ${UI.adminHeader('akun', 'server')}
+      <h5>Akun Server — Pusat Lisensi</h5>
       <div class="alert alert-light border mb-3">
         <i class="bi bi-cloud-check text-primary"></i>
         Panel ini mengelola <strong>akun & kode</strong> di <em>Pusat Lisensi</em> (model <strong>1 kode = 1 akun</strong>).
@@ -71,14 +73,15 @@
         <div class="small text-muted mt-1">Key tidak dikirim ke mana pun kecuali ke Pusat Lisensi via HTTPS.</div>
       </div></div>
 
-      <ul class="nav nav-tabs mb-3" id="akTabs">
-        <li class="nav-item"><a class="nav-link${defaultTab === 'kode' ? '' : ' active'}" href="#" data-tab="akun"><i class="bi bi-people"></i> Akun</a></li>
-        <li class="nav-item"><a class="nav-link${defaultTab === 'kode' ? ' active' : ''}" href="#" data-tab="kode"><i class="bi bi-upc-scan"></i> Kode</a></li>
-      </ul>
-
-      <div id="akStats" class="mb-2"></div>
-      <div id="akPanelAkun"><div class="text-muted small">Muat data untuk melihat daftar akun.</div></div>
-      <div id="akPanelKode" style="display:none;"><div class="text-muted small">Muat data untuk melihat daftar kode.</div></div>
+      <div id="akTabs">
+        <div id="akStats" class="mb-2"></div>
+        <div id="akPanelAkun"><div class="text-muted small">Muat data untuk melihat daftar akun.</div></div>
+        <details class="mt-3"${defaultTab === 'kode' ? ' open' : ''}>
+          <summary class="fw-semibold mb-2">Lanjutan: daftar kode server &amp; status aktivasi</summary>
+          <p class="small text-muted">Sumber: Pusat Lisensi. Daftar ini terpisah dari daftar kode lokal pada tab Kode Aktivasi.</p>
+          <div id="akPanelKode"><div class="text-muted small">Muat data untuk melihat daftar kode.</div></div>
+        </details>
+      </div>
     `);
 
     const keyInput = document.getElementById('akKey');
@@ -86,20 +89,8 @@
     keyInput.value = getKey();
     remember.checked = !!getKey();
 
-    // Tab switching
-    let activeTab = defaultTab === 'kode' ? 'kode' : 'akun';
-    const panelAkun = document.getElementById('akPanelAkun');
-    const panelKode = document.getElementById('akPanelKode');
-    const listElAkun = panelAkun;
-    const listElKode = panelKode;
-    document.querySelectorAll('#akTabs a[data-tab]').forEach(a => a.addEventListener('click', (e) => {
-      e.preventDefault();
-      activeTab = a.dataset.tab;
-      document.querySelectorAll('#akTabs a').forEach(x => x.classList.remove('active'));
-      a.classList.add('active');
-      listElAkun.style.display = activeTab === 'akun' ? '' : 'none';
-      listElKode.style.display = activeTab === 'kode' ? '' : 'none';
-    }));
+    const listElAkun = document.getElementById('akPanelAkun');
+    const listElKode = document.getElementById('akPanelKode');
 
     document.getElementById('akToggle').addEventListener('click', () => {
       keyInput.type = keyInput.type === 'password' ? 'text' : 'password';
@@ -158,7 +149,7 @@
             }).join('')}
           </tbody>
         </table></div></div>
-        <div class="small text-muted mt-2">Kode <strong>terpakai</strong> = sudah diaktivasi jadi akun (1 kode = 1 akun). Untuk membebaskan kode, hapus akunnya di tab <em>Akun</em>.</div>`;
+        <div class="small text-muted mt-2">Kode <strong>terpakai</strong> = sudah diaktivasi jadi akun (1 kode = 1 akun). Untuk membebaskan kode, hapus akunnya di bagian <em>Akun Server</em>.</div>`;
 
       const f = document.getElementById('akCodeFilter');
       if (f) f.addEventListener('input', () => renderCodes(codes));

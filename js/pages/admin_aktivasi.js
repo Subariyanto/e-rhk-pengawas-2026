@@ -63,20 +63,16 @@
   }
 
   Page.AdminAktivasi = function () {
-    UI.shell('Kode Aktivasi', `
+    const akunView = /[?&]view=akun(?:&|$)/.test(location.hash);
+    UI.shell('Administrasi', `
+      ${UI.adminHeader(akunView ? 'akun' : 'kode', 'ringkasan')}
       <div class="alert alert-light border mb-3">
         <i class="bi bi-shield-check text-success"></i>
-        Kelola <strong>kode aktivasi</strong> (TRIAL/FULL) untuk pengawas. Kode dibuat random format <code>FULL-XXXX-XXXX-XXXX</code>, berlaku <strong>1 kode = 1 akun</strong>. Lisensi FULL berlaku <strong>1 tahun</strong> sejak aktivasi.
+        ${akunView ? 'Kelola akun server, akun lokal, dan registry nama pengawas tanpa menggabungkan sumber datanya.' : 'Kelola <strong>kode aktivasi</strong> (TRIAL/FULL) untuk pengawas.'} <span${akunView ? ' hidden' : ''}>Kode dibuat random format <code>FULL-XXXX-XXXX-XXXX</code>, berlaku <strong>1 kode = 1 akun</strong>. Lisensi FULL berlaku <strong>1 tahun</strong> sejak aktivasi.</span>
       </div>
 
-      <ul class="nav nav-tabs mb-3" id="aktTab" role="tablist">
-        <li class="nav-item"><button class="nav-link active" data-bs-toggle="tab" data-bs-target="#tabRandom" type="button">Kode Tier (Random)</button></li>
-        <li class="nav-item"><button class="nav-link" data-bs-toggle="tab" data-bs-target="#tabSync" type="button">🔄 Sinkronisasi</button></li>
-        <li class="nav-item"><button class="nav-link" data-bs-toggle="tab" data-bs-target="#tabAkun" type="button"><i class="bi bi-people"></i> Kelola Akun</button></li>
-      </ul>
-
       <div class="tab-content">
-        <div class="tab-pane fade show active" id="tabRandom">
+        <div id="tabRandom"${akunView ? ' hidden' : ''}>
           <div class="card mb-3 border-success"><div class="card-body">
             <h5 class="card-title mb-2"><i class="bi bi-cloud-upload text-success"></i> Terbitkan Kode ke Server (cross-device)</h5>
             <p class="small text-muted mb-2">Isi <strong>Admin Key Pusat Lisensi</strong> sekali saja di perangkat ini. Setelah itu, setiap kode yang Anda <em>generate</em> di bawah otomatis terdaftar ke server, sehingga pengawas bisa langsung <strong>login dari HP</strong> (tanpa lapor manual / tanpa set PAT dulu).</p>
@@ -113,7 +109,7 @@
           </div></div>
           <div class="card"><div class="card-body">
             <div class="d-flex justify-content-between align-items-center mb-2 flex-wrap gap-2">
-              <h6 class="mb-0"><i class="bi bi-list-check"></i> Daftar Kode Random</h6>
+              <h6 class="mb-0"><i class="bi bi-list-check"></i> Daftar Kode Random — penyimpanan browser ini</h6>
               <div class="d-flex flex-wrap gap-2">
                 <button class="btn btn-sm btn-outline-success" id="btnRandomExportCsv"><i class="bi bi-filetype-csv"></i> Export CSV</button>
                 <button class="btn btn-sm btn-outline-success" id="btnRandomExportXlsx"><i class="bi bi-file-earmark-excel"></i> Export Excel</button>
@@ -129,9 +125,8 @@
             </div>
             <div id="randomList"></div>
           </div></div>
-        </div>
-
-        <div class="tab-pane fade" id="tabSync">
+          <details class="mt-3 mb-3" id="tabSync">
+            <summary class="fw-semibold mb-2">Lanjutan: sinkronisasi GitHub &amp; inbox aktivasi</summary>
           <div class="card mb-3"><div class="card-body">
             <h5 class="card-title mb-2"><i class="bi bi-cloud-arrow-up"></i> Sinkronisasi Kode Lintas Device</h5>
             <p class="small text-muted mb-3">Sekali setup GitHub Personal Access Token (PAT). Setelah itu, setiap kali Anda generate / revoke / hapus kode, sistem otomatis push ke <code>gh-pages/data/codes.json</code>. User di HP / device manapun bisa langsung pakai kode itu (auto-fetch saat buka aplikasi).</p>
@@ -177,12 +172,13 @@
             <button class="btn btn-sm btn-success" id="btnPullSupabase"><i class="bi bi-cloud-download"></i> Tarik Aktivasi Terbaru</button>
             <div id="supabaseStatus" class="small mt-2"></div>
           </div></div>
+          </details>
         </div>
 
-        <div class="tab-pane fade" id="tabAkun">
+        <div id="tabAkun"${akunView ? '' : ' hidden'}>
           <div class="card mb-3"><div class="card-body">
-            <h5 class="card-title mb-2"><i class="bi bi-people"></i> Kelola Akun</h5>
-            <p class="small text-muted mb-2">Akun pengawas di <strong>Pusat Lisensi</strong> (model <strong>1 kode = 1 akun</strong>). Akun di sini bisa <strong>login dari perangkat mana pun</strong>. Butuh <strong>Admin Key</strong> — isi sekali di tab <em>Kode Tier (Random)</em>.</p>
+            <h5 class="card-title mb-2"><i class="bi bi-people"></i> Akun Server — Pusat Lisensi (ringkasan)</h5>
+            <p class="small text-muted mb-2">Akun pengawas di <strong>Pusat Lisensi</strong> (model <strong>1 kode = 1 akun</strong>). Akun di sini bisa <strong>login dari perangkat mana pun</strong>. Butuh <strong>Admin Key</strong> — isi sekali di tab <em>Kode Aktivasi</em>.</p>
             <div class="d-flex flex-wrap gap-2 align-items-end">
               <div class="flex-grow-1" style="min-width:240px;">
                 <label class="form-label small mb-1">Admin Key Pusat Lisensi</label>
@@ -191,7 +187,7 @@
               <button class="btn btn-sm btn-primary" id="btnAkunLoad"><i class="bi bi-arrow-clockwise"></i> Muat Data</button>
               <button class="btn btn-sm btn-outline-secondary" id="btnAkunOpenFull"><i class="bi bi-box-arrow-up-right"></i> Panel Lengkap</button>
             </div>
-            <div class="form-text">Panel lengkap (statistik akun + daftar kode server) ada di menu <strong>Akun Server</strong>. Key disimpan lokal di perangkat admin Anda.</div>
+            <div class="form-text">Panel lengkap (statistik akun + daftar kode server) ada di bagian <strong>Akun Server — Pusat Lisensi</strong> di atas. Key disimpan lokal di perangkat admin Anda.</div>
           </div></div>
 
           <div id="akunStats" class="mb-2"></div>
@@ -211,7 +207,7 @@
                 <button class="btn btn-sm btn-outline-danger" id="btnRegistryClear"><i class="bi bi-trash"></i> Hapus Semua</button>
               </div>
             </div>
-            <p class="small text-muted mb-2">Database NIP → Nama pengawas, dipakai halaman <strong>Daftar / Register</strong> supaya nama otomatis muncul saat NIP diketik.</p>
+            <p class="small text-muted mb-2">Registry nama (bukan akun login), tersimpan di browser ini dan dipakai halaman <strong>Daftar / Register</strong> supaya nama otomatis muncul saat NIP diketik.</p>
             <input id="xlsIn" type="file" class="form-control form-control-sm" accept=".xlsx,.xls,.xlsm" />
             <div class="form-text">Upload Excel berisi kolom <strong>Nama Pengawas</strong> &amp; <strong>NIP Pengawas</strong> (opsional Wilayah/KKMA &amp; Telp).</div>
             <div id="importResult" class="mt-2"></div>
@@ -1123,7 +1119,7 @@
       async function loadAkun() {
         const key = getAdminKey();
         if (!key) {
-          listWrap.innerHTML = '<div class="alert alert-warning mb-0 small"><i class="bi bi-exclamation-triangle"></i> Admin Key belum diisi. Isi di kolom atas (atau tab <em>Kode Tier (Random)</em>), lalu klik <strong>Muat Data</strong>.</div>';
+          listWrap.innerHTML = '<div class="alert alert-warning mb-0 small"><i class="bi bi-exclamation-triangle"></i> Admin Key belum diisi. Isi di kolom atas (atau tab <em>Kode Aktivasi</em>), lalu klik <strong>Muat Data</strong>.</div>';
           return;
         }
         listWrap.innerHTML = '<div class="text-muted small"><span class="spinner-border spinner-border-sm"></span> Memuat akun…</div>';

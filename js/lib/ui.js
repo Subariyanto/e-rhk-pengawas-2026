@@ -21,10 +21,7 @@
       { href: '#/panduan', icon: 'book', label: 'Panduan Penggunaan' },
     ];
     if (role === 'admin') {
-      menus.push({ href: '#/admin/users', icon: 'people', label: 'Kelola User', section: 'Admin' });
-      menus.push({ href: '#/admin/akun-server', icon: 'cloud-check', label: 'Akun Server' });
-      menus.push({ href: '#/admin/aktivasi', icon: 'key', label: 'Kode Aktivasi' });
-      menus.push({ href: '#/admin/pembelian', icon: 'cash-coin', label: 'Pengaturan Pembelian' });
+      menus.push({ href: '#/admin/aktivasi', icon: 'shield-lock', label: 'Administrasi', section: 'Admin' });
     }
 
     const cur = location.hash || '#/';
@@ -35,7 +32,7 @@
         s += `<div class="section-label">${m.section}</div>`;
         lastSection = m.section;
       }
-      const active = (cur === m.href || (m.href !== '#/' && cur.startsWith(m.href))) ? 'active' : '';
+      const active = (cur === m.href || (m.href === '#/admin/aktivasi' && cur.startsWith('#/admin/')) || (m.href !== '#/' && cur.startsWith(m.href))) ? 'active' : '';
       s += `<a class="${active}" href="${m.href}"><i class="bi bi-${m.icon}"></i><span>${m.label}</span></a>`;
       return s;
     }).join('');
@@ -93,6 +90,20 @@
     try { window.CloudSync && CloudSync.pasangBadge && CloudSync.pasangBadge(); } catch (e) {}
   }
 
+  // Presentation-only navigation: existing guarded routes and account sources stay separate.
+  function adminHeader(active, section) {
+    const akun = active === 'akun';
+    const link = (href, label, selected) => `<li class="nav-item"><a class="nav-link${selected ? ' active' : ''}" href="${href}"${selected ? ' aria-current="page"' : ''}>${label}</a></li>`;
+    return `<nav aria-label="Administrasi"><ul class="nav nav-tabs mb-3" id="aktTab">
+      ${link('#/admin/aktivasi', 'Kode Aktivasi', !akun)}
+      ${link('#/admin/aktivasi?view=akun', 'Kelola Akun', akun)}
+    </ul></nav>${akun ? `<nav class="d-flex flex-wrap gap-2 mb-3" aria-label="Sumber akun">
+      <a class="btn btn-sm ${section === 'ringkasan' ? 'btn-primary' : 'btn-outline-primary'}" href="#/admin/aktivasi?view=akun">Ringkasan &amp; Nama Pengawas</a>
+      <a class="btn btn-sm ${section === 'server' ? 'btn-primary' : 'btn-outline-primary'}" href="#/admin/akun-server">Akun Server — Pusat Lisensi</a>
+      <a class="btn btn-sm ${section === 'lokal' ? 'btn-primary' : 'btn-outline-primary'}" href="#/admin/users">Akun Lokal — perangkat ini</a>
+    </nav>` : `<div class="mb-3"><a class="small" href="#/admin/pembelian">Pengaturan pembelian &amp; template WhatsApp</a></div>`}`;
+  }
+
   function bareShell(html) {
     document.getElementById('app').innerHTML = html;
   }
@@ -146,5 +157,5 @@
     });
   }
 
-  window.UI = { shell, bareShell, toast, confirmDialog, showModal };
+  window.UI = { adminHeader, shell, bareShell, toast, confirmDialog, showModal };
 })();

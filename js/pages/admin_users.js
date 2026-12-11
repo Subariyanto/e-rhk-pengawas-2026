@@ -2,7 +2,10 @@
 (function () {
   Page.AdminUsers = function () {
     const users = Auth.listUsers();
-    UI.shell('Kelola User', `
+    UI.shell('Kelola Akun', `
+      ${UI.adminHeader('akun', 'lokal')}
+      <h5>Akun Lokal — perangkat ini</h5>
+      <p class="small text-muted">Sumber: penyimpanan browser perangkat ini (Auth.listUsers). Bukan daftar akun Pusat Lisensi. Perubahan di sini tidak mengubah akun server.</p>
       <div class="alert alert-light border mb-3"><i class="bi bi-shield-check text-success"></i> Daftar pengawas terdaftar dan administrator. Kolom <strong>Tier</strong> menentukan akses fitur: <span class="badge bg-primary">ADMIN</span> tanpa batasan, <span class="badge bg-success">FULL</span> berlaku ${Tier.LICENSE_DAYS} hari (1 tahun) sejak aktivasi, <span class="badge bg-warning text-dark">TRIAL</span> dibatasi ${Tier.TRIAL_DAYS} hari + ${Tier.TRIAL_MAX_KEGIATAN} kegiatan.</div>
       <div class="card"><div class="table-responsive"><table class="table table-sm table-hover mb-0 align-middle">
         <thead><tr><th>Nama</th><th>NIP</th><th>Email</th><th>Role</th><th>Tier</th><th>Lisensi Berlaku s/d</th><th>Status</th><th>Dibuat</th><th class="text-end" style="width:18rem;">Aksi</th></tr></thead>

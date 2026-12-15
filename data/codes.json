@@ -1168,7 +1168,15 @@
       "usedBy": null,
       "usedAt": null,
       "revoked": false
+    },
+    {
+      "code": "FULL-ESXT-M2NT-3PKU",
+      "tier": "full",
+      "createdAt": "2026-12-15T14:41:49.938Z",
+      "usedBy": null,
+      "usedAt": null,
+      "revoked": false
     }
   ],
-  "updatedAt": "2026-12-11T11:35:55.724Z"
+  "updatedAt": "2026-12-15T14:41:51.715Z"
 }

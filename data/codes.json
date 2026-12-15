@@ -1176,7 +1176,15 @@
       "usedBy": null,
       "usedAt": null,
       "revoked": false
+    },
+    {
+      "code": "FULL-GEL5-LH9L-MH7U",
+      "tier": "full",
+      "createdAt": "2026-12-15T14:51:06.199Z",
+      "usedBy": null,
+      "usedAt": null,
+      "revoked": false
     }
   ],
-  "updatedAt": "2026-12-15T14:41:51.715Z"
+  "updatedAt": "2026-12-15T14:51:07.941Z"
 }

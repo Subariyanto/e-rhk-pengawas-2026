@@ -532,7 +532,8 @@
       "usedBy": null,
       "usedAt": null,
       "revoked": false,
-      "note": "Ya Salam"
+      "note": "Ya Salam",
+      "serverPublishedAt": "2026-12-21T02:17:29.551Z"
     },
     {
       "code": "FULL-FURZ-NDTE-QPNZ",
@@ -1255,5 +1256,5 @@
       "serverPublishedAt": "2026-12-21T01:58:42.983Z"
     }
   ],
-  "updatedAt": "2026-12-21T02:17:26.086Z"
+  "updatedAt": "2026-12-21T02:17:30.959Z"
 }

@@ -819,7 +819,8 @@
       "usedBy": null,
       "usedAt": null,
       "revoked": false,
-      "note": ""
+      "note": "",
+      "serverPublishedAt": "2026-12-21T02:19:04.460Z"
     },
     {
       "code": "FULL-S9S4-6X3K-CK5E",
@@ -1268,5 +1269,5 @@
       "serverPublishedAt": "2026-12-21T01:58:42.983Z"
     }
   ],
-  "updatedAt": "2026-12-21T02:18:21.385Z"
+  "updatedAt": "2026-12-21T02:19:06.323Z"
 }

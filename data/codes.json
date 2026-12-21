@@ -55,7 +55,8 @@
       "createdAt": "2026-06-13T11:01:31.781Z",
       "usedBy": null,
       "usedAt": null,
-      "revoked": false
+      "revoked": false,
+      "serverPublishedAt": "2026-12-21T02:00:30.453Z"
     },
     {
       "code": "FULL-4XBD-TUWK-BGKF",
@@ -1213,5 +1214,5 @@
       "serverPublishedAt": "2026-12-21T01:58:42.983Z"
     }
   ],
-  "updatedAt": "2026-12-21T02:00:26.950Z"
+  "updatedAt": "2026-12-21T02:00:31.899Z"
 }

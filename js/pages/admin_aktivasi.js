@@ -34,7 +34,7 @@
     }
     try {
       const r = await SupabaseSync.adminRegisterCode(key, code, SupabaseSync.APP_SLUG, tier || 'pro');
-      if (r && r.success) return { ok: true, existed: !!r.existed, reason: r.reason };
+      if (r && r.success === true) return { ok: true, existed: !!r.existed, reason: r.reason };
       return { ok: false, reason: (r && r.reason) || 'error' };
     } catch (e) { return { ok: false, reason: e.message }; }
   }
@@ -46,7 +46,7 @@
     }
     try {
       const r = await SupabaseSync.adminRegisterCodes(key, codes, SupabaseSync.APP_SLUG, tier || 'pro');
-      if (r && r.success) return { ok: true, count: r.count, reason: r.reason };
+      if (r && r.success === true) return { ok: true, count: r.count, reason: r.reason };
       return { ok: false, reason: (r && r.reason) || 'error' };
     } catch (e) { return { ok: false, reason: e.message }; }
   }
@@ -63,23 +63,19 @@
   }
 
   Page.AdminAktivasi = function () {
-    UI.shell('Kode Aktivasi', `
+    const akunView = /[?&]view=akun(?:&|$)/.test(location.hash);
+    UI.shell('Administrasi', `
+      ${UI.adminHeader(akunView ? 'akun' : 'kode', 'ringkasan')}
       <div class="alert alert-light border mb-3">
         <i class="bi bi-shield-check text-success"></i>
-        Kelola <strong>kode aktivasi</strong> (TRIAL/FULL) untuk pengawas. Kode dibuat random format <code>FULL-XXXX-XXXX-XXXX</code>, berlaku <strong>1 kode = 1 akun</strong>. Lisensi FULL berlaku <strong>1 tahun</strong> sejak aktivasi.
+        ${akunView ? 'Kelola akun server, akun lokal, dan registry nama pengawas tanpa menggabungkan sumber datanya.' : 'Kelola <strong>kode aktivasi</strong> (TRIAL/FULL) untuk pengawas.'} <span${akunView ? ' hidden' : ''}>Kode dibuat random format <code>FULL-XXXX-XXXX-XXXX</code>, berlaku <strong>1 kode = 1 akun</strong>. Lisensi FULL berlaku <strong>1 tahun</strong> sejak aktivasi.</span>
       </div>
 
-      <ul class="nav nav-tabs mb-3" id="aktTab" role="tablist">
-        <li class="nav-item"><button class="nav-link active" data-bs-toggle="tab" data-bs-target="#tabRandom" type="button">Kode Tier (Random)</button></li>
-        <li class="nav-item"><button class="nav-link" data-bs-toggle="tab" data-bs-target="#tabSync" type="button">🔄 Sinkronisasi</button></li>
-        <li class="nav-item"><button class="nav-link" data-bs-toggle="tab" data-bs-target="#tabRegistry" type="button">Daftar Pengawas</button></li>
-      </ul>
-
       <div class="tab-content">
-        <div class="tab-pane fade show active" id="tabRandom">
+        <div id="tabRandom"${akunView ? ' hidden' : ''}>
           <div class="card mb-3 border-success"><div class="card-body">
-            <h5 class="card-title mb-2"><i class="bi bi-cloud-upload text-success"></i> Terbitkan Kode ke Server (cross-device)</h5>
-            <p class="small text-muted mb-2">Isi <strong>Admin Key Pusat Lisensi</strong> sekali saja di perangkat ini. Setelah itu, setiap kode yang Anda <em>generate</em> di bawah otomatis terdaftar ke server, sehingga pengawas bisa langsung <strong>login dari HP</strong> (tanpa lapor manual / tanpa set PAT dulu).</p>
+            <h5 class="card-title mb-2"><i class="bi bi-cloud-upload text-success"></i> Koneksi Server Aktivasi (cukup sekali)</h5>
+            <p class="small text-muted mb-2">Isi <strong>Admin Key</strong> sekali di perangkat ini. Selanjutnya cukup <strong>Buat Kode → Salin → Bagikan</strong>. Kode baru hanya disimpan setelah server mengonfirmasi. Tidak perlu PAT, export bundled, atau push GitHub untuk menerbitkan kode.</p>
             <div class="row g-2 align-items-end">
               <div class="col-md-8">
                 <label class="form-label small mb-1">Admin Key Pusat Lisensi</label>
@@ -93,18 +89,19 @@
           </div></div>
 
           <div class="card mb-3"><div class="card-body">
-            <h5 class="card-title mb-2"><i class="bi bi-shuffle"></i> Generate Kode Random (TRIAL / FULL)</h5>
+            <h5 class="card-title mb-2"><i class="bi bi-shuffle"></i> Buat Kode Aktivasi</h5>
             <p class="small text-muted mb-3">Format <code>PREFIX-XXXX-XXXX-XXXX</code>. Terikat ke <strong>1 AKUN (NIP/email)</strong>, bukan 1 perangkat — akun yang sama bisa dipakai dari perangkat mana pun. Cocok untuk lisensi yang dijual via WhatsApp.</p>
             <div class="d-flex flex-wrap gap-2">
-              <button class="btn btn-success btn-sm" id="btnGenFull"><i class="bi bi-plus-circle"></i> 1 Kode FULL</button>
+              <button class="btn btn-success btn-sm" id="btnGenFull"><i class="bi bi-plus-circle"></i> Buat 1 Kode FULL</button>
               <button class="btn btn-outline-success btn-sm" id="btnGen10Full"><i class="bi bi-collection"></i> 10 Kode FULL</button>
-              <button class="btn btn-warning btn-sm" id="btnGenTrial"><i class="bi bi-plus-circle"></i> 1 Kode TRIAL</button>
+              <button class="btn btn-warning btn-sm" id="btnGenTrial"><i class="bi bi-plus-circle"></i> Buat 1 Kode TRIAL</button>
               <button class="btn btn-outline-warning btn-sm" id="btnGen10Trial"><i class="bi bi-collection"></i> 10 Kode TRIAL</button>
               <button class="btn btn-outline-secondary btn-sm ms-auto" id="btnClearUsed"><i class="bi bi-eraser"></i> Hapus Kode Terpakai/Cabut</button>
             </div>
-            <div class="alert alert-warning mt-3 small mb-0">
-              <i class="bi bi-exclamation-triangle"></i> <strong>Penting (cross-device):</strong> Kode terikat ke <strong>akun</strong> (NIP/email), bukan perangkat. Supaya user bisa aktivasi/masuk dari HP / device lain, daftar kode harus ter-deploy ke gh-pages: pakai <strong>PAT + Sinkronisasi</strong> (otomatis), atau <strong>📤 Export untuk Bundled</strong> lalu paste ke <code>js/data/purchase_default.js</code> → commit + push gh-pages.
+            <div class="alert alert-light border mt-3 small mb-0">
+              <strong>Alur sederhana:</strong> buat kode, tunggu konfirmasi server, lalu salin atau bagikan. Untuk kode lama berstatus <strong>Belum dikonfirmasi server</strong>, klik <strong>Terbitkan</strong> pada barisnya. Kode lama tidak dihapus atau diganti.
             </div>
+            <div id="kodePublishStatus" class="mt-2" role="status" aria-live="polite"></div>
             <div class="alert alert-info mt-2 small mb-0">
               <i class="bi bi-key"></i> Kode <strong>master</strong> (selalu aktif, diverifikasi server):
               <span class="text-muted">hubungi pengelola untuk kodenya.</span>
@@ -113,7 +110,7 @@
           </div></div>
           <div class="card"><div class="card-body">
             <div class="d-flex justify-content-between align-items-center mb-2 flex-wrap gap-2">
-              <h6 class="mb-0"><i class="bi bi-list-check"></i> Daftar Kode Random</h6>
+              <h6 class="mb-0"><i class="bi bi-list-check"></i> Daftar Kode Aktivasi</h6>
               <div class="d-flex flex-wrap gap-2">
                 <button class="btn btn-sm btn-outline-success" id="btnRandomExportCsv"><i class="bi bi-filetype-csv"></i> Export CSV</button>
                 <button class="btn btn-sm btn-outline-success" id="btnRandomExportXlsx"><i class="bi bi-file-earmark-excel"></i> Export Excel</button>
@@ -121,11 +118,16 @@
                 <button class="btn btn-sm btn-warning" id="btnExportBundle"><i class="bi bi-cloud-arrow-up"></i> Export untuk Bundled (cross-device)</button>
               </div>
             </div>
+            <div class="row g-2 align-items-center mb-2">
+              <div class="col-md-5">
+                <input id="kodeFilter" class="form-control form-control-sm" placeholder="Cari kode / tier / status / pemilik / catatan…" autocomplete="off" />
+              </div>
+              <div class="col-md-7 small text-muted" id="kodeFilterInfo"></div>
+            </div>
             <div id="randomList"></div>
           </div></div>
-        </div>
-
-        <div class="tab-pane fade" id="tabSync">
+          <details class="mt-3 mb-3" id="tabSync">
+            <summary class="fw-semibold mb-2">Lanjutan: sinkronisasi GitHub &amp; inbox aktivasi</summary>
           <div class="card mb-3"><div class="card-body">
             <h5 class="card-title mb-2"><i class="bi bi-cloud-arrow-up"></i> Sinkronisasi Kode Lintas Device</h5>
             <p class="small text-muted mb-3">Sekali setup GitHub Personal Access Token (PAT). Setelah itu, setiap kali Anda generate / revoke / hapus kode, sistem otomatis push ke <code>gh-pages/data/codes.json</code>. User di HP / device manapun bisa langsung pakai kode itu (auto-fetch saat buka aplikasi).</p>
@@ -147,7 +149,7 @@
               <div class="col-md-9">
                 <label class="form-label">GitHub Personal Access Token</label>
                 <input id="patIn" class="form-control" type="password" placeholder="github_pat_..." autocomplete="off" />
-                <div class="form-text">Disimpan di localStorage admin's-browser saja. Tidak diupload ke server.</div>
+                <div class="form-text">Disimpan di localStorage browser admin saja. Tidak diupload ke server.</div>
               </div>
               <div class="col-md-3 d-grid">
                 <button class="btn btn-success" id="btnSavePat"><i class="bi bi-shield-check"></i> Simpan + Test</button>
@@ -171,25 +173,46 @@
             <button class="btn btn-sm btn-success" id="btnPullSupabase"><i class="bi bi-cloud-download"></i> Tarik Aktivasi Terbaru</button>
             <div id="supabaseStatus" class="small mt-2"></div>
           </div></div>
+          </details>
         </div>
 
-        <div class="tab-pane fade" id="tabRegistry">
+        <div id="tabAkun"${akunView ? '' : ' hidden'}>
           <div class="card mb-3"><div class="card-body">
-            <h5 class="card-title mb-2"><i class="bi bi-people"></i> Daftar Pengawas</h5>
-            <p class="small text-muted mb-2">Database NIP → Nama pengawas. Dipakai halaman <strong>Daftar / Register</strong>: saat user mengetik NIP, nama otomatis muncul. Tidak ada kaitan dengan kode aktivasi.</p>
-            <input id="xlsIn" type="file" class="form-control" accept=".xlsx,.xls,.xlsm" />
-            <div class="form-text">Upload file Excel berisi kolom <strong>Nama Pengawas</strong> &amp; <strong>NIP Pengawas</strong> (opsional Wilayah/KKMA &amp; Telp). Sheet pertama yang berkolom NIP otomatis dibaca.</div>
-            <div id="importResult" class="mt-3"></div>
+            <h5 class="card-title mb-2"><i class="bi bi-people"></i> Akun Server — Pusat Lisensi (ringkasan)</h5>
+            <p class="small text-muted mb-2">Akun pengawas di <strong>Pusat Lisensi</strong> (model <strong>1 kode = 1 akun</strong>). Akun di sini bisa <strong>login dari perangkat mana pun</strong>. Butuh <strong>Admin Key</strong> — isi sekali di tab <em>Kode Aktivasi</em>.</p>
+            <div class="d-flex flex-wrap gap-2 align-items-end">
+              <div class="flex-grow-1" style="min-width:240px;">
+                <label class="form-label small mb-1">Admin Key Pusat Lisensi</label>
+                <input id="akKeyInline" class="form-control form-control-sm" type="password" placeholder="PJWS-ADM-..." autocomplete="off" />
+              </div>
+              <button class="btn btn-sm btn-primary" id="btnAkunLoad"><i class="bi bi-arrow-clockwise"></i> Muat Data</button>
+              <button class="btn btn-sm btn-outline-secondary" id="btnAkunOpenFull"><i class="bi bi-box-arrow-up-right"></i> Panel Lengkap</button>
+            </div>
+            <div class="form-text">Panel lengkap (statistik akun + daftar kode server) ada di bagian <strong>Akun Server — Pusat Lisensi</strong> di atas. Key disimpan lokal di perangkat admin Anda.</div>
           </div></div>
+
+          <div id="akunStats" class="mb-2"></div>
           <div class="card"><div class="card-body">
             <div class="d-flex justify-content-between align-items-center mb-2 flex-wrap gap-2">
-              <h6 class="mb-0"><i class="bi bi-list-ul"></i> Pengawas Tersimpan <span id="registryCount" class="badge bg-secondary">0</span></h6>
+              <h6 class="mb-0"><i class="bi bi-person-lines-fill"></i> Akun Terdaftar <span id="akunCount" class="badge bg-secondary">0</span></h6>
+              <input class="form-control form-control-sm" id="akunFilter" placeholder="Cari username / nama…" style="max-width:18rem;" />
+            </div>
+            <div id="akunList"><div class="text-muted small">Klik <strong>Muat Data</strong> untuk melihat daftar akun.</div></div>
+          </div></div>
+
+          <div class="card mt-3"><div class="card-body">
+            <div class="d-flex justify-content-between align-items-center mb-2 flex-wrap gap-2">
+              <h6 class="mb-0"><i class="bi bi-journal-text"></i> Daftar Nama Pengawas (NIP → Nama) <span id="registryCount" class="badge bg-secondary">0</span></h6>
               <div class="d-flex flex-wrap gap-2">
                 <button class="btn btn-sm btn-outline-success" id="btnRegistryAdd"><i class="bi bi-plus-circle"></i> Tambah Manual</button>
                 <button class="btn btn-sm btn-outline-danger" id="btnRegistryClear"><i class="bi bi-trash"></i> Hapus Semua</button>
               </div>
             </div>
-            <div id="registryList"></div>
+            <p class="small text-muted mb-2">Registry nama (bukan akun login), tersimpan di browser ini dan dipakai halaman <strong>Daftar / Register</strong> supaya nama otomatis muncul saat NIP diketik.</p>
+            <input id="xlsIn" type="file" class="form-control form-control-sm" accept=".xlsx,.xls,.xlsm" />
+            <div class="form-text">Upload Excel berisi kolom <strong>Nama Pengawas</strong> &amp; <strong>NIP Pengawas</strong> (opsional Wilayah/KKMA &amp; Telp).</div>
+            <div id="importResult" class="mt-2"></div>
+            <div id="registryList" class="mt-2"></div>
           </div></div>
         </div>
       </div>
@@ -458,9 +481,9 @@
         const confirmWipe = await UI.confirmDialog(
           '⚠️ BAHAYA!\n\n' +
           'Daftar kode lokal di device ini KOSONG (0 kode), tapi di gh-pages ada ' + remoteCount + ' kode.\n\n' +
-          'Kalau push sekarang, ' + remoteCount + ' kode di gh-pages akan TERHAPUS dan diganti dengan kosong.\n\n' +
+          'Push dari device tanpa data akan menggabungkan, tapi kode yang tidak Anda hapus eksplisit akan tetap dipertahankan.\n\n' +
           'Sebaiknya klik "Tarik dari gh-pages" dulu untuk download data dari cloud, baru push.\n\n' +
-          'Tetap mau push (akan menghapus kode di gh-pages)?'
+          'Tetap mau push?'
         );
         if (!confirmWipe) {
           status.innerHTML = '<div class="alert alert-secondary mb-0"><i class="bi bi-info-circle"></i> Push dibatalkan untuk mencegah data hilang.</div>';
@@ -468,21 +491,24 @@
         }
       } else if (list.length < remoteCount && remoteCount > 0) {
         const confirmShrink = await UI.confirmDialog(
-          '⚠️ Daftar lokal (' + list.length + ' kode) lebih sedikit dari gh-pages (' + remoteCount + ' kode).\n\n' +
-          'Push akan mengganti data gh-pages dengan data lokal. ' + (remoteCount - list.length) + ' kode di gh-pages akan hilang.\n\n' +
-          'Tetap lanjut?'
+          'ℹ️ Daftar lokal (' + list.length + ' kode) lebih sedikit dari gh-pages (' + remoteCount + ' kode).\n\n' +
+          'Push TIDAK akan menghapus kode di gh-pages — sistem menggabungkan (merge) keduanya. Kode yang hanya ada di gh-pages tetap aman.\n\n' +
+          'Kalau memang ingin menghapus, gunakan tombol Hapus per kode.\n\n' +
+          'Lanjut push sekarang?'
         );
         if (!confirmShrink) {
           status.innerHTML = '<div class="alert alert-secondary mb-0"><i class="bi bi-info-circle"></i> Push dibatalkan.</div>';
           return;
         }
       }
-      status.innerHTML = '<div class="alert alert-info mb-0"><i class="bi bi-arrow-up-circle"></i> Push ' + list.length + ' kode lokal ke gh-pages...</div>';
-      const r = await window.GithubSync.pushIfConfigured(list, 'manual push from admin');
+      status.innerHTML = '<div class="alert alert-info mb-0"><i class="bi bi-arrow-up-circle"></i> Push ' + list.length + ' kode lokal + merge dengan gh-pages...</div>';
+      const r = await window.GithubSync.pushIfConfigured(list, 'manual push from admin', { deletedCodes: (Codes.getDeleted ? Codes.getDeleted() : []) });
       if (r.synced) {
-        status.innerHTML = '<div class="alert alert-success mb-0"><i class="bi bi-cloud-check"></i> Berhasil push ' + list.length + ' kode. Sinkron di semua device dalam ~30 detik (cache GitHub).</div>';
+        status.innerHTML = '<div class="alert alert-success mb-0"><i class="bi bi-cloud-check"></i> Berhasil push. Total ' + (r.count || list.length) + ' kode di gh-pages. Sinkron di semua device dalam ~30 detik (cache GitHub).</div>';
         UI.toast('Push berhasil.');
         refreshSyncInfo();
+      } else if (r.reason === 'remote-unreadable') {
+        status.innerHTML = '<div class="alert alert-warning mb-0"><i class="bi bi-exclamation-triangle"></i> Push dibatalkan: daftar kode di gh-pages tidak bisa dibaca (jaringan/cache). Tidak ada yang diubah. Coba lagi sebentar.</div>';
       } else {
         status.innerHTML = '<div class="alert alert-danger mb-0"><i class="bi bi-x-circle"></i> Gagal: ' + U.escapeHtml(r.error || r.reason) + '</div>';
       }
@@ -515,18 +541,61 @@
     }
 
     // ===== Tab Kode Tier (Random) =====
+    // Pencarian: cocokkan semua kata kunci pada kode/tier/status/pemilik/catatan.
+    function matchAllTokens(hay, q) {
+      const tokens = String(q || '').toUpperCase().split(/\s+/).filter(Boolean);
+      if (!tokens.length) return true;
+      const H = String(hay || '').toUpperCase();
+      return tokens.every(t => H.indexOf(t) >= 0);
+    }
+
+    function kodeHaystack(c) {
+      const status = c.revoked ? 'DICABUT REVOKED' : (c.usedBy ? 'TERPAKAI DIPAKAI USED' : 'AKTIF TERSEDIA ACTIVE');
+      return [c.code, c.tier === 'trial' ? 'TRIAL' : 'FULL', status, ownerLabel(c), c.note,
+        c.ownerName, c.ownerNip, c.ownerEmail, c.usedBy].filter(Boolean).join(' ');
+    }
+
     function renderRandomList() {
-      const list = Codes.getCodes();
+      const all = Codes.getCodes();
       const wrap = document.getElementById('randomList');
+      const filterEl = document.getElementById('kodeFilter');
+      const infoEl = document.getElementById('kodeFilterInfo');
       if (!wrap) return;
-      if (!list.length) {
+      const remoteAll = (typeof window !== 'undefined' && Array.isArray(window.REMOTE_CODES)) ? window.REMOTE_CODES : [];
+      const localKeys = new Set(all.map(c => String(c.code || '').toUpperCase()));
+      const remoteOnly = remoteAll.filter(c => c && c.code && !localKeys.has(String(c.code).toUpperCase()));
+      if (!all.length) {
+        if (infoEl) infoEl.textContent = '';
+        if (remoteOnly.length) {
+          wrap.innerHTML = '<div class="alert alert-warning mb-0"><i class="bi bi-cloud-download"></i> Daftar lokal kosong, tetapi gh-pages menyimpan <strong>' + remoteOnly.length + '</strong> kode. ' +
+            '<button class="btn btn-sm btn-warning ms-2" id="btnImportRemote">Impor sekarang</button></div>';
+          const b = document.getElementById('btnImportRemote');
+          if (b) b.addEventListener('click', () => {
+            Store.setGlobal(Codes.STORE_KEY, remoteAll.slice());
+            UI.toast('Impor ' + remoteAll.length + ' kode dari gh-pages.', 'success');
+            renderRandomList();
+          });
+          return;
+        }
         wrap.innerHTML = '<div class="text-center text-muted p-4"><div style="font-size:48px;opacity:.3">🔑</div><div class="mt-2">Belum ada kode random. Klik tombol di atas untuk generate.</div></div>';
         return;
       }
+      const q = String((filterEl && filterEl.value) || '').trim();
+      const list = q ? all.filter(c => matchAllTokens(kodeHaystack(c), q)) : all.slice();
+      if (infoEl) {
+        infoEl.textContent = q
+          ? ('Menampilkan ' + list.length + ' dari ' + all.length + ' kode.')
+          : (all.length + ' kode tersimpan.');
+      }
+      if (!list.length) {
+        wrap.innerHTML = '<div class="text-center text-muted p-4"><div style="font-size:40px;opacity:.3">🔍</div><div class="mt-2">Tidak ada kode yang cocok dengan pencarian <strong>' + U.escapeHtml(q) + '</strong>.</div></div>';
+        return;
+      }
       wrap.innerHTML = `
-        <div class="d-flex justify-content-between align-items-center mb-2">
-          <div><strong>${list.length}</strong> kode tersimpan.</div>
-          <div class="small text-muted">Aktif: ${list.filter(c=>!c.usedBy && !c.revoked).length} | Terpakai: ${list.filter(c=>c.usedBy).length} | Dicabut: ${list.filter(c=>c.revoked).length}</div>
+        ${remoteOnly.length ? '<div class="alert alert-warning py-2 small d-flex flex-wrap align-items-center gap-2 mb-2"><i class="bi bi-cloud-download"></i><span>Ada <strong>' + remoteOnly.length + '</strong> kode di gh-pages yang belum ada di perangkat ini.</span><button class="btn btn-sm btn-warning" id="btnImportRemote">Impor</button></div>' : ''}
+        <div class="d-flex justify-content-between align-items-center mb-2 flex-wrap gap-2">
+          <div><strong>${list.length}</strong> kode ditampilkan${q ? ' (dari ' + all.length + ')' : ''}.</div>
+          <div class="small text-muted">Aktif: ${all.filter(c=>!c.usedBy && !c.revoked).length} | Terpakai: ${all.filter(c=>c.usedBy).length} | Dicabut: ${all.filter(c=>c.revoked).length}</div>
         </div>
         <div class="table-responsive" style="max-height:520px;">
           <table class="table table-sm table-hover align-middle mb-0">
@@ -549,7 +618,8 @@
                 let status;
                 if (c.revoked) status = '<span class="badge bg-danger">Dicabut</span>';
                 else if (c.usedBy) status = '<span class="badge bg-secondary">Terpakai</span>';
-                else status = '<span class="badge bg-success-subtle text-success border border-success">Aktif</span>';
+                else if (c.serverPublishedAt) status = '<span class="badge bg-success-subtle text-success border border-success">Terbit di server</span>';
+                else status = '<span class="badge bg-warning text-dark">Belum dikonfirmasi server</span>';
                 let usedBy = '-';
                 if (c.usedBy) { usedBy = U.escapeHtml(ownerLabel(c)); }
                 const noteText = c.note ? U.escapeHtml(c.note) : '<span class="text-muted fst-italic">— belum diisi —</span>';
@@ -562,8 +632,9 @@
                     <button class="btn btn-sm btn-outline-danger" data-del="${U.escapeHtml(c.code)}" title="Hapus"><i class="bi bi-trash"></i></button>
                   `
                   : `
-                    <button class="btn btn-sm btn-outline-secondary" data-copy="${U.escapeHtml(c.code)}" title="Salin Kode"><i class="bi bi-clipboard"></i></button>
-                    <button class="btn btn-sm btn-outline-success" data-wa="${U.escapeHtml(c.code)}" title="Kirim via WhatsApp"><i class="bi bi-whatsapp"></i></button>
+                    ${!c.serverPublishedAt ? `<button class="btn btn-sm btn-success" data-publish="${U.escapeHtml(c.code)}">Terbitkan</button>` : ''}
+                    <button class="btn btn-sm btn-outline-secondary" data-copy="${U.escapeHtml(c.code)}" title="Salin Kode" ${!c.serverPublishedAt ? 'disabled' : ''}><i class="bi bi-clipboard"></i></button>
+                    <button class="btn btn-sm btn-outline-success" data-wa="${U.escapeHtml(c.code)}" title="Kirim via WhatsApp" ${!c.serverPublishedAt ? 'disabled' : ''}><i class="bi bi-whatsapp"></i></button>
                     <button class="btn btn-sm btn-outline-primary" data-note="${U.escapeHtml(c.code)}" title="Edit Catatan/Pemilik"><i class="bi bi-pencil"></i></button>
                     <button class="btn btn-sm btn-outline-warning" data-revoke="${U.escapeHtml(c.code)}" title="Cabut"><i class="bi bi-slash-circle"></i></button>
                     <button class="btn btn-sm btn-outline-danger" data-del="${U.escapeHtml(c.code)}" title="Hapus"><i class="bi bi-trash"></i></button>
@@ -584,6 +655,14 @@
         </div>
       `;
 
+      const btnImport = document.getElementById('btnImportRemote');
+      if (btnImport) btnImport.addEventListener('click', () => {
+        Store.setGlobal(Codes.STORE_KEY, remoteAll.slice());
+        UI.toast('Impor ' + remoteAll.length + ' kode dari gh-pages.', 'success');
+        renderRandomList();
+      });
+
+      wrap.querySelectorAll('button[data-publish]').forEach(b => b.addEventListener('click', () => publishExisting(b.dataset.publish, b)));
       wrap.querySelectorAll('button[data-copy]').forEach(b => b.addEventListener('click', async () => {
         const c = b.dataset.copy;
         try { await navigator.clipboard.writeText(c); UI.toast('Kode tersalin: ' + c); }
@@ -669,7 +748,7 @@
       if (!akStatus) return;
       const k = getAdminKey();
       akStatus.innerHTML = k
-        ? '<span class="text-success"><i class="bi bi-check-circle"></i> Admin Key tersimpan di perangkat ini — kode baru akan otomatis terdaftar ke server (login HP jalan).</span>'
+        ? '<span class="text-success"><i class="bi bi-check-circle"></i> Admin Key tersimpan. Kode hanya siap dibagikan setelah server mengonfirmasi penerbitan.</span>'
         : '<span class="text-warning"><i class="bi bi-exclamation-triangle"></i> Admin Key belum diisi — kode baru BELUM terdaftar di server (login lintas perangkat belum jalan).</span>';
     }
     if (akInput) akInput.value = getAdminKey();
@@ -680,42 +759,66 @@
       if (!v) { try { localStorage.removeItem(ADMIN_KEY_STORE); } catch (e) {} renderAkStatus(); return UI.toast('Admin Key dihapus dari perangkat ini.', 'info'); }
       try { localStorage.setItem(ADMIN_KEY_STORE, v); } catch (e) {}
       renderAkStatus();
-      UI.toast('Admin Key disimpan. Kode baru akan otomatis terdaftar ke server.', 'success');
+      UI.toast('Admin Key disimpan. Klik Buat Kode untuk menerbitkan ke server.', 'success');
     });
 
-    const btnGenFull = document.getElementById('btnGenFull');
-    if (btnGenFull) btnGenFull.addEventListener('click', async () => {
-      const c = Codes.addNewCode('full');
-      renderRandomList();
-      const s = await registerCodeToServer(c.code, 'pro');
-      if (s.ok) UI.toast('Kode FULL dibuat & terdaftar di server: ' + c.code, 'success');
-      else UI.toast('Kode FULL dibuat: ' + c.code + ' — server: ' + syncReasonMsg(s.reason), getAdminKey() ? 'warning' : 'info');
-    });
-    const btnGenTrial = document.getElementById('btnGenTrial');
-    if (btnGenTrial) btnGenTrial.addEventListener('click', async () => {
-      const c = Codes.addNewCode('trial');
-      renderRandomList();
-      const s = await registerCodeToServer(c.code, 'trial');
-      if (s.ok) UI.toast('Kode TRIAL dibuat & terdaftar di server: ' + c.code, 'success');
-      else UI.toast('Kode TRIAL dibuat: ' + c.code + ' — server: ' + syncReasonMsg(s.reason), getAdminKey() ? 'warning' : 'info');
-    });
-    const btnGen10Full = document.getElementById('btnGen10Full');
-    if (btnGen10Full) btnGen10Full.addEventListener('click', async () => {
-      if (!await UI.confirmDialog('Generate 10 kode FULL random sekaligus?')) return;
-      const arr = Codes.addNewCodesBatch('full', 10);
-      renderRandomList();
-      const s = await registerCodesToServer(arr.map(x => x.code), 'pro');
-      if (s.ok) UI.toast('10 kode FULL dibuat & ' + (s.count || 10) + ' terdaftar di server.', 'success');
-      else UI.toast('10 kode FULL dibuat — server: ' + syncReasonMsg(s.reason), getAdminKey() ? 'warning' : 'info');
-    });
-    const btnGen10Trial = document.getElementById('btnGen10Trial');
-    if (btnGen10Trial) btnGen10Trial.addEventListener('click', async () => {
-      if (!await UI.confirmDialog('Generate 10 kode TRIAL random sekaligus?')) return;
-      const arr = Codes.addNewCodesBatch('trial', 10);
-      renderRandomList();
-      const s = await registerCodesToServer(arr.map(x => x.code), 'trial');
-      if (s.ok) UI.toast('10 kode TRIAL dibuat & ' + (s.count || 10) + ' terdaftar di server.', 'success');
-      else UI.toast('10 kode TRIAL dibuat — server: ' + syncReasonMsg(s.reason), getAdminKey() ? 'warning' : 'info');
+    // Server-first: no local active code, public sync, or success message before acknowledgement.
+    let publishing = false;
+    function publishStatus(message, ok) {
+      const el = document.getElementById('kodePublishStatus');
+      if (el) el.innerHTML = '<div class="alert alert-' + (ok ? 'success' : 'warning') + ' mb-0">' + U.escapeHtml(message) + '</div>';
+      UI.toast(message, ok ? 'success' : 'warning');
+    }
+    async function publishExisting(code, button) {
+      if (publishing) return;
+      const item = Codes.getCodes().find(c => c.code === code);
+      if (!item || item.revoked || item.usedBy) return;
+      if (!getAdminKey()) return publishStatus(syncReasonMsg('no_admin_key'), false);
+      publishing = true;
+      if (button) button.disabled = true;
+      try {
+        const r = await registerCodeToServer(code, item.tier === 'trial' ? 'trial' : 'pro');
+        if (!r.ok) return publishStatus('Belum berhasil diterbitkan: ' + syncReasonMsg(r.reason) + ' Kode tetap disimpan; silakan coba lagi.', false);
+        Codes.saveCodes(Codes.getCodes().map(c => c.code === code ? { ...c, serverPublishedAt: new Date().toISOString() } : c));
+        renderRandomList();
+        publishStatus('Kode berhasil diterbitkan di server: ' + code + '. Silakan salin dan bagikan.', true);
+      } finally { publishing = false; if (button) button.disabled = false; }
+    }
+    async function createPublishedCodes(tier, count) {
+      if (publishing) return;
+      if (!getAdminKey()) return publishStatus(syncReasonMsg('no_admin_key'), false);
+      if (count > 1 && !await UI.confirmDialog('Buat dan terbitkan ' + count + ' kode ' + tier.toUpperCase() + ' ke server?')) return;
+      // Reserve in memory only. Failure must never leave a misleading local active row.
+      const seen = new Set(Codes.getCodes().map(c => c.code));
+      const arr = [];
+      for (let i = 0; i < count; i++) {
+        let code, tries = 0;
+        do { code = Codes.genCode(tier === 'trial' ? 'TRIAL' : 'FULL'); tries++; }
+        while (seen.has(code) && tries < 50);
+        if (seen.has(code)) return publishStatus('Gagal membuat kode unik. Coba lagi.', false);
+        seen.add(code);
+        arr.push({ code, tier, createdAt: new Date().toISOString(), usedBy: null, usedAt: null, revoked: false });
+      }
+      publishing = true;
+      const ids = ['btnGenFull', 'btnGenTrial', 'btnGen10Full', 'btnGen10Trial'];
+      ids.forEach(id => { const b = document.getElementById(id); if (b) b.disabled = true; });
+      try {
+        const r = count === 1
+          ? await registerCodeToServer(arr[0].code, tier === 'trial' ? 'trial' : 'pro')
+          : await registerCodesToServer(arr.map(c => c.code), tier === 'trial' ? 'trial' : 'pro');
+        if (!r.ok) return publishStatus('Kode belum diterbitkan: ' + syncReasonMsg(r.reason) + ' Tidak ada kode baru yang ditandai aktif.', false);
+        const now = new Date().toISOString();
+        Codes.saveCodes(arr.map(c => ({ ...c, serverPublishedAt: now })).concat(Codes.getCodes()));
+        renderRandomList();
+        publishStatus(count === 1 ? 'Kode berhasil diterbitkan di server: ' + arr[0].code + '. Silakan salin dan bagikan.' : count + ' kode berhasil diterbitkan di server. Silakan salin dan bagikan.', true);
+      } finally {
+        publishing = false;
+        ids.forEach(id => { const b = document.getElementById(id); if (b) b.disabled = false; });
+      }
+    }
+    [['btnGenFull', 'full', 1], ['btnGenTrial', 'trial', 1], ['btnGen10Full', 'full', 10], ['btnGen10Trial', 'trial', 10]].forEach(([id, tier, count]) => {
+      const b = document.getElementById(id);
+      if (b) b.addEventListener('click', () => createPublishedCodes(tier, count));
     });
     const btnClearUsed = document.getElementById('btnClearUsed');
     if (btnClearUsed) btnClearUsed.addEventListener('click', async () => {
@@ -932,7 +1035,155 @@
       });
     });
 
+    // Pencarian di tab Kode Tier (live filter saat mengetik).
+    const kodeFilterEl = document.getElementById('kodeFilter');
+    if (kodeFilterEl) {
+      kodeFilterEl.addEventListener('input', renderRandomList);
+      kodeFilterEl.addEventListener('search', renderRandomList);
+      kodeFilterEl.addEventListener('keydown', (e) => {
+        if (e.key === 'Escape') { kodeFilterEl.value = ''; renderRandomList(); }
+      });
+    }
+
+    window.__refreshKodeList = renderRandomList;
+
     renderRandomList();
     renderRegistry();
+    initTabAkun();
+
+    // ===== Tab Kelola Akun Server (Pusat Lisensi) =====
+    function initTabAkun() {
+      const keyIn = document.getElementById('akKeyInline');
+      const listWrap = document.getElementById('akunList');
+      const statsWrap = document.getElementById('akunStats');
+      const cntEl = document.getElementById('akunCount');
+      const filterEl = document.getElementById('akunFilter');
+      if (!keyIn || !listWrap) return;
+
+      keyIn.value = getAdminKey();
+      let accounts = [];
+
+      function reasonMsgAk(r) {
+        const m = {
+          no_admin_key: 'Admin Key belum diisi.',
+          invalid_admin_key: 'Admin Key salah.',
+          network_error: 'Server tidak terjangkau.',
+          not_found: 'Akun tidak ditemukan.',
+        };
+        return m[(r && r.reason)] || ((r && r.reason) || 'gagal');
+      }
+
+      function fmtWaktu(iso) {
+        if (!iso) return '-';
+        try { return new Date(iso).toLocaleString('id-ID'); } catch (e) { return iso; }
+      }
+
+      function renderAkun() {
+        const q = String(filterEl && filterEl.value || '').toUpperCase();
+        let rows = accounts.slice();
+        if (q) rows = rows.filter(a => String(a.username || '').toUpperCase().includes(q) || String(a.fullname || '').toUpperCase().includes(q));
+        if (cntEl) cntEl.textContent = String(accounts.length);
+        if (!rows.length) {
+          listWrap.innerHTML = '<div class="text-muted small p-3 text-center">' + (accounts.length ? 'Tidak ada akun yang cocok dengan pencarian.' : 'Belum ada akun server terdaftar.') + '</div>';
+          return;
+        }
+        listWrap.innerHTML = `
+          <div class="table-responsive" style="max-height:520px;">
+            <table class="table table-sm table-hover align-middle mb-0">
+              <thead class="table-light position-sticky top-0"><tr>
+                <th>Username</th><th>Nama</th><th>Role</th><th>Status</th><th>Tier</th><th>Login terakhir</th><th class="text-end" style="width:11rem;">Aksi</th>
+              </tr></thead>
+              <tbody>
+                ${rows.map(a => `<tr>
+                  <td style="font-family:'Courier New',monospace;font-size:.82em;">${U.escapeHtml(a.username)}</td>
+                  <td>${U.escapeHtml(a.fullname || '-')}${a.madrasah ? `<div class="small text-muted">${U.escapeHtml(a.madrasah)}</div>` : ''}</td>
+                  <td><span class="badge ${a.role === 'admin' ? 'bg-success' : 'bg-secondary'}">${U.escapeHtml(a.role || 'user')}</span></td>
+                  <td><span class="badge ${a.status === 'active' ? 'bg-success' : 'bg-danger'}">${a.status === 'active' ? 'aktif' : 'dicabut'}</span></td>
+                  <td>${U.escapeHtml(a.tier || '-')}</td>
+                  <td class="small text-muted">${fmtWaktu(a.last_login_at)}</td>
+                  <td class="text-end text-nowrap">
+                    ${a.status === 'active'
+                      ? `<button class="btn btn-sm btn-outline-warning" data-ak-revoke="${U.escapeHtml(a.id)}" title="Cabut akun">🚫</button>`
+                      : `<button class="btn btn-sm btn-outline-success" data-ak-reactivate="${U.escapeHtml(a.id)}" title="Aktifkan kembali">✅</button>`}
+                    <button class="btn btn-sm btn-outline-secondary" data-ak-reset="${U.escapeHtml(a.id)}" data-username="${U.escapeHtml(a.username)}" title="Reset password">🔑</button>
+                    <button class="btn btn-sm btn-outline-danger" data-ak-del="${U.escapeHtml(a.id)}" title="Hapus akun (kode bebas dipakai lagi)">🗑️</button>
+                  </td>
+                </tr>`).join('')}
+              </tbody>
+            </table>
+          </div>
+          <div class="small text-muted mt-2">Dicabut = tidak bisa login (data lokal tetap). Hapus = kode aktivasi bebas dipakai akun baru.</div>
+        `;
+
+        listWrap.querySelectorAll('button[data-ak-revoke]').forEach(b => b.addEventListener('click', async () => {
+          if (!await UI.confirmDialog('Cabut akun ini? Pengguna tidak bisa login lagi (data lokalnya tetap ada).')) return;
+          const r = await SupabaseSync.adminRevokeAccount(getAdminKey(), b.dataset.akRevoke);
+          UI.toast(r && r.success ? 'Akun dicabut.' : 'Gagal mencabut: ' + reasonMsgAk(r), r && r.success ? 'success' : 'danger');
+          loadAkun();
+        }));
+        listWrap.querySelectorAll('button[data-ak-reactivate]').forEach(b => b.addEventListener('click', async () => {
+          const r = await SupabaseSync.adminReactivateAccount(getAdminKey(), b.dataset.akReactivate);
+          UI.toast(r && r.success ? 'Akun diaktifkan kembali.' : 'Gagal: ' + reasonMsgAk(r), r && r.success ? 'success' : 'danger');
+          loadAkun();
+        }));
+        listWrap.querySelectorAll('button[data-ak-reset]').forEach(b => b.addEventListener('click', async () => {
+          const u = b.dataset.username;
+          const np = prompt('Password baru untuk akun "' + u + '" (min 6):');
+          if (!np) return;
+          if (String(np).length < 6) return UI.toast('Password minimal 6 karakter.', 'danger');
+          const hash = await SupabaseSync.accountHash(u, np);
+          if (!hash) return UI.toast('Gagal menghitung hash password.', 'danger');
+          const r = await SupabaseSync.adminResetAccountPassword(getAdminKey(), b.dataset.akReset, hash);
+          UI.toast(r && r.success ? 'Password direset. Beri tahu pengguna password barunya.' : 'Gagal reset: ' + reasonMsgAk(r), r && r.success ? 'success' : 'danger');
+        }));
+        listWrap.querySelectorAll('button[data-ak-del]').forEach(b => b.addEventListener('click', async () => {
+          if (!await UI.confirmDialog('HAPUS akun ini dari server? Kode aktivasi menjadi bebas dipakai akun baru. Tidak bisa dibatalkan.')) return;
+          const r = await SupabaseSync.adminDeleteAccount(getAdminKey(), b.dataset.akDel);
+          UI.toast(r && r.success ? 'Akun dihapus.' : 'Gagal menghapus: ' + reasonMsgAk(r), r && r.success ? 'success' : 'danger');
+          loadAkun();
+        }));
+      }
+
+      async function loadAkun() {
+        const key = getAdminKey();
+        if (!key) {
+          listWrap.innerHTML = '<div class="alert alert-warning mb-0 small"><i class="bi bi-exclamation-triangle"></i> Admin Key belum diisi. Isi di kolom atas (atau tab <em>Kode Aktivasi</em>), lalu klik <strong>Muat Data</strong>.</div>';
+          return;
+        }
+        listWrap.innerHTML = '<div class="text-muted small"><span class="spinner-border spinner-border-sm"></span> Memuat akun…</div>';
+        if (statsWrap) statsWrap.innerHTML = '';
+        const [res, stats] = await Promise.all([
+          SupabaseSync.adminListAccounts(key, SupabaseSync.APP_SLUG),
+          SupabaseSync.adminGetAccountStats ? SupabaseSync.adminGetAccountStats(key, SupabaseSync.APP_SLUG) : Promise.resolve(null),
+        ]);
+        if (!res || res.success !== true) {
+          listWrap.innerHTML = `<div class="alert alert-danger mb-0 small"><i class="bi bi-x-circle"></i> Gagal memuat akun. ${U.escapeHtml(reasonMsgAk(res))}</div>`;
+          return;
+        }
+        accounts = res.accounts || [];
+        if (stats && stats.success && statsWrap) {
+          statsWrap.innerHTML = `
+            <div class="row g-2">
+              <div class="col-6 col-md-3"><div class="border rounded p-2 text-center"><div class="h5 mb-0">${stats.total_accounts || 0}</div><div class="small text-muted">Total akun</div></div></div>
+              <div class="col-6 col-md-3"><div class="border rounded p-2 text-center"><div class="h5 mb-0 text-success">${stats.active_accounts || 0}</div><div class="small text-muted">Aktif</div></div></div>
+              <div class="col-6 col-md-3"><div class="border rounded p-2 text-center"><div class="h5 mb-0 text-danger">${stats.revoked_accounts || 0}</div><div class="small text-muted">Dicabut</div></div></div>
+              <div class="col-6 col-md-3"><div class="border rounded p-2 text-center"><div class="h5 mb-0 text-primary">${stats.codes_with_account || 0}</div><div class="small text-muted">Kode terpakai</div></div></div>
+            </div>`;
+        }
+        renderAkun();
+      }
+
+      const btnLoad = document.getElementById('btnAkunLoad');
+      if (btnLoad) btnLoad.addEventListener('click', () => {
+        const v = String(keyIn.value || '').trim();
+        if (!v) return UI.toast('Admin Key kosong.', 'danger');
+        try { localStorage.setItem(ADMIN_KEY_STORE, v); } catch (e) {}
+        renderAkStatus();
+        loadAkun();
+      });
+      if (filterEl) filterEl.addEventListener('input', renderAkun);
+      const btnFull = document.getElementById('btnAkunOpenFull');
+      if (btnFull) btnFull.addEventListener('click', () => { location.hash = '#/admin/akun-server'; });
+    }
   };
 })();

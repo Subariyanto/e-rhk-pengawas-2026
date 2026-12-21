@@ -1192,7 +1192,16 @@
       "usedBy": null,
       "usedAt": null,
       "revoked": false
+    },
+    {
+      "code": "FULL-8Y5H-EFT5-FGLV",
+      "tier": "full",
+      "createdAt": "2026-12-11T11:01:24.449Z",
+      "usedBy": null,
+      "usedAt": null,
+      "revoked": false,
+      "note": "Afifatus Jember"
     }
   ],
-  "updatedAt": "2026-12-21T01:48:38.645Z"
+  "updatedAt": "2026-12-21T01:48:59.722Z"
 }

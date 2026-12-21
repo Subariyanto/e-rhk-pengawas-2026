@@ -259,7 +259,8 @@
       "usedBy": null,
       "usedAt": null,
       "revoked": false,
-      "note": "Eko herdiyan"
+      "note": "Eko herdiyan",
+      "serverPublishedAt": "2026-12-21T02:01:34.537Z"
     },
     {
       "code": "FULL-AR5F-J82B-RVZC",
@@ -1226,5 +1227,5 @@
       "serverPublishedAt": "2026-12-21T01:58:42.983Z"
     }
   ],
-  "updatedAt": "2026-12-21T02:01:31.953Z"
+  "updatedAt": "2026-12-21T02:01:36.413Z"
 }

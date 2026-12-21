@@ -148,7 +148,8 @@
       "usedBy": null,
       "usedAt": null,
       "revoked": false,
-      "note": ""
+      "note": "",
+      "serverPublishedAt": "2026-12-21T02:00:43.648Z"
     },
     {
       "code": "FULL-75JZ-Q4XS-U8ZS",
@@ -1219,5 +1220,5 @@
       "serverPublishedAt": "2026-12-21T01:58:42.983Z"
     }
   ],
-  "updatedAt": "2026-12-21T02:00:42.068Z"
+  "updatedAt": "2026-12-21T02:00:45.560Z"
 }

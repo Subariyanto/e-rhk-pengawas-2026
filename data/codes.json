@@ -334,7 +334,8 @@
       "usedBy": null,
       "usedAt": null,
       "revoked": false,
-      "note": "P. Yus"
+      "note": "P. Yus",
+      "serverPublishedAt": "2026-12-21T02:08:17.027Z"
     },
     {
       "code": "FULL-C2QW-BEWP-CVFD",
@@ -1234,5 +1235,5 @@
       "serverPublishedAt": "2026-12-21T01:58:42.983Z"
     }
   ],
-  "updatedAt": "2026-12-21T02:08:16.169Z"
+  "updatedAt": "2026-12-21T02:08:19.334Z"
 }

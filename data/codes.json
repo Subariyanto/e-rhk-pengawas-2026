@@ -1167,7 +1167,8 @@
       "createdAt": "2026-12-11T11:35:54.109Z",
       "usedBy": null,
       "usedAt": null,
-      "revoked": false
+      "revoked": false,
+      "serverPublishedAt": "2026-12-21T01:58:49.493Z"
     },
     {
       "code": "FULL-ESXT-M2NT-3PKU",
@@ -1206,5 +1207,5 @@
       "serverPublishedAt": "2026-12-21T01:58:42.983Z"
     }
   ],
-  "updatedAt": "2026-12-21T01:58:49.257Z"
+  "updatedAt": "2026-12-21T01:58:52.839Z"
 }

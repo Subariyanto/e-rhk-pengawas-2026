@@ -1152,7 +1152,8 @@
       "usedBy": null,
       "usedAt": null,
       "revoked": false,
-      "note": "ABDUL AZIS, S.Ag"
+      "note": "ABDUL AZIS, S.Ag",
+      "serverPublishedAt": "2026-12-21T02:19:36.579Z"
     },
     {
       "code": "FULL-ZPSJ-4K8Y-AKXW",
@@ -1277,5 +1278,5 @@
       "serverPublishedAt": "2026-12-21T01:58:42.983Z"
     }
   ],
-  "updatedAt": "2026-12-21T02:19:33.456Z"
+  "updatedAt": "2026-12-21T02:19:38.078Z"
 }

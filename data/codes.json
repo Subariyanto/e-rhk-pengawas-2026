@@ -1183,7 +1183,8 @@
       "createdAt": "2026-12-15T14:51:06.199Z",
       "usedBy": null,
       "usedAt": null,
-      "revoked": false
+      "revoked": false,
+      "serverPublishedAt": "2026-12-21T01:58:44.338Z"
     },
     {
       "code": "FULL-BNP2-YU9E-B73K",
@@ -1200,8 +1201,9 @@
       "createdAt": "2026-12-21T01:47:01.677Z",
       "usedBy": null,
       "usedAt": null,
-      "revoked": false
+      "revoked": false,
+      "serverPublishedAt": "2026-12-21T01:58:42.983Z"
     }
   ],
-  "updatedAt": "2026-12-21T01:58:43.200Z"
+  "updatedAt": "2026-12-21T01:58:46.139Z"
 }

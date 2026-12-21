@@ -195,7 +195,8 @@
       "usedBy": null,
       "usedAt": null,
       "revoked": false,
-      "note": "SUBARIYANTO"
+      "note": "SUBARIYANTO",
+      "serverPublishedAt": "2026-12-21T02:01:21.616Z"
     },
     {
       "code": "FULL-9J73-L2KT-TBT5",
@@ -1224,5 +1225,5 @@
       "serverPublishedAt": "2026-12-21T01:58:42.983Z"
     }
   ],
-  "updatedAt": "2026-12-21T02:01:14.476Z"
+  "updatedAt": "2026-12-21T02:01:23.269Z"
 }

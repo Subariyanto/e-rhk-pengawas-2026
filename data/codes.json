@@ -295,7 +295,8 @@
       "createdAt": "2026-06-12T16:08:05.563Z",
       "usedBy": null,
       "usedAt": null,
-      "revoked": false
+      "revoked": false,
+      "serverPublishedAt": "2026-12-21T02:03:05.247Z"
     },
     {
       "code": "FULL-BBQT-GAJP-QAM5",
@@ -1229,5 +1230,5 @@
       "serverPublishedAt": "2026-12-21T01:58:42.983Z"
     }
   ],
-  "updatedAt": "2026-12-21T02:02:59.912Z"
+  "updatedAt": "2026-12-21T02:03:07.037Z"
 }

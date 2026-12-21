@@ -306,7 +306,8 @@
       "usedBy": null,
       "usedAt": null,
       "revoked": false,
-      "note": "Andriyanto"
+      "note": "Andriyanto",
+      "serverPublishedAt": "2026-12-21T02:03:11.413Z"
     },
     {
       "code": "FULL-BE23-76R8-5T8D",
@@ -1231,5 +1232,5 @@
       "serverPublishedAt": "2026-12-21T01:58:42.983Z"
     }
   ],
-  "updatedAt": "2026-12-21T02:03:09.548Z"
+  "updatedAt": "2026-12-21T02:03:12.840Z"
 }

@@ -159,19 +159,6 @@
             <div id="akunList"><div class="text-muted small">Klik <strong>Muat Data</strong> untuk melihat daftar akun.</div></div>
           </div></div>
 
-          <div class="card mt-3"><div class="card-body">
-            <div class="d-flex justify-content-between align-items-center mb-2 flex-wrap gap-2">
-              <h6 class="mb-0"><i class="bi bi-journal-text"></i> Daftar Nama Pengawas (NIP → Nama) <span id="registryCount" class="badge bg-secondary">0</span></h6>
-              <div class="d-flex flex-wrap gap-2">
-                <button class="btn btn-sm btn-outline-success" id="btnRegistryAdd"><i class="bi bi-plus-circle"></i> Tambah Manual</button>
-                <button class="btn btn-sm btn-outline-danger" id="btnRegistryClear"><i class="bi bi-trash"></i> Hapus Semua</button>
-              </div>
-            </div>
-            <p class="small text-muted mb-2">Registry nama (bukan akun login), tersimpan di browser ini dan dipakai halaman <strong>Daftar / Register</strong> supaya nama otomatis muncul saat NIP diketik.</p>
-            <input id="xlsIn" type="file" class="form-control form-control-sm" accept=".xlsx,.xls,.xlsm" />
-            <div class="form-text">Upload Excel berisi kolom <strong>Nama Pengawas</strong> &amp; <strong>NIP Pengawas</strong> (opsional Wilayah/KKMA &amp; Telp).</div>
-            <div id="importResult" class="mt-2"></div>
-            <div id="registryList" class="mt-2"></div>
           </div></div>
         </div>
       </div>
@@ -180,165 +167,6 @@
     // ===== Status badge default secret (legacy, hidden) =====
     // tab Secret dihapus; secret tetap ada di KodeAktivasi.getSecret() untuk verifikasi kode legacy
     // milik pengawas lama yang sudah dibagikan sebelum migrasi.
-
-    // ===== Tab Daftar Pengawas: Tambah Manual & Render =====
-    function renderRegistry() {
-      const list = (window.PengawasRegistry && PengawasRegistry.list()) || [];
-      const wrap = document.getElementById('registryList');
-      const cnt = document.getElementById('registryCount');
-      if (cnt) cnt.textContent = String(list.length);
-      if (!wrap) return;
-      if (!list.length) {
-        wrap.innerHTML = '<div class="text-center text-muted p-4"><div style="font-size:48px;opacity:.3">👥</div><div class="mt-2">Belum ada pengawas. Upload Excel di atas atau klik <strong>Tambah Manual</strong>.</div></div>';
-        return;
-      }
-      const showWil = list.some(p => p.wilayah);
-      const showTelp = list.some(p => p.telp);
-      wrap.innerHTML = `
-        <div class="table-responsive" style="max-height:480px;">
-          <table class="table table-sm table-hover align-middle mb-0">
-            <thead class="table-light position-sticky top-0"><tr>
-              <th style="width:3rem;">#</th>
-              <th>Nama</th>
-              <th style="width:14rem;">NIP</th>
-              ${showWil ? '<th>Wilayah/KKMA</th>' : ''}
-              ${showTelp ? '<th style="width:9rem;">Telp/WA</th>' : ''}
-              <th class="text-end" style="width:7rem;">Aksi</th>
-            </tr></thead>
-            <tbody>
-              ${list.map((p, i) => `<tr>
-                <td>${i + 1}</td>
-                <td>${U.escapeHtml(p.nama || '-')}</td>
-                <td style="font-family:'Courier New',monospace;font-size:.85em;">${U.escapeHtml(p.nip)}</td>
-                ${showWil ? `<td>${U.escapeHtml(p.wilayah || '')}</td>` : ''}
-                ${showTelp ? `<td>${U.escapeHtml(p.telp || '')}</td>` : ''}
-                <td class="text-end text-nowrap">
-                  <button class="btn btn-sm btn-outline-primary" data-reg-edit="${U.escapeHtml(p.nip)}" title="Edit"><i class="bi bi-pencil"></i></button>
-                  <button class="btn btn-sm btn-outline-danger" data-reg-del="${U.escapeHtml(p.nip)}" title="Hapus"><i class="bi bi-trash"></i></button>
-                </td>
-              </tr>`).join('')}
-            </tbody>
-          </table>
-        </div>
-      `;
-      wrap.querySelectorAll('button[data-reg-edit]').forEach(b => b.addEventListener('click', async () => {
-        const nip = b.dataset.regEdit;
-        const p = (PengawasRegistry.list() || []).find(x => x.nip === nip);
-        if (!p) return;
-        const nama = prompt('Nama:', p.nama || '');
-        if (nama == null) return;
-        const wilayah = prompt('Wilayah/KKMA:', p.wilayah || '');
-        if (wilayah == null) return;
-        const telp = prompt('Telp/WA:', p.telp || '');
-        if (telp == null) return;
-        PengawasRegistry.updateByNip(nip, { nama: String(nama).trim(), wilayah: String(wilayah).trim(), telp: String(telp).trim() });
-        renderRegistry();
-        UI.toast('Data tersimpan.');
-      }));
-      wrap.querySelectorAll('button[data-reg-del]').forEach(b => b.addEventListener('click', async () => {
-        const nip = b.dataset.regDel;
-        const p = (PengawasRegistry.list() || []).find(x => x.nip === nip);
-        if (!p) return;
-        if (!await UI.confirmDialog('Hapus pengawas ' + (p.nama || nip) + ' dari registry?')) return;
-        PengawasRegistry.removeByNip(nip);
-        renderRegistry();
-        UI.toast('Pengawas dihapus.');
-      }));
-    }
-
-    const btnRegistryAdd = document.getElementById('btnRegistryAdd');
-    if (btnRegistryAdd) btnRegistryAdd.addEventListener('click', async () => {
-      const nipRaw = prompt('NIP (15-18 digit):');
-      if (nipRaw == null) return;
-      const nip = String(nipRaw).replace(/[^0-9]/g, '');
-      if (nip.length < 15) return UI.toast('NIP minimal 15 digit.', 'danger');
-      const exist = PengawasRegistry.findByNip(nip);
-      if (exist) return UI.toast('NIP ini sudah terdaftar di registry: ' + (exist.nama || nip), 'warning');
-      const nama = prompt('Nama lengkap:');
-      if (nama == null) return;
-      const wilayah = prompt('Wilayah/KKMA (opsional):', '') || '';
-      const telp = prompt('Telp/WA (opsional):', '') || '';
-      PengawasRegistry.upsertMany([{ nip, nama: String(nama).trim(), wilayah: String(wilayah).trim(), telp: String(telp).trim() }]);
-      renderRegistry();
-      UI.toast('Pengawas ditambahkan.');
-    });
-
-    const btnRegistryClear = document.getElementById('btnRegistryClear');
-    if (btnRegistryClear) btnRegistryClear.addEventListener('click', async () => {
-      const list = PengawasRegistry.list() || [];
-      if (!list.length) return UI.toast('Registry sudah kosong.', 'info');
-      if (!await UI.confirmDialog('Hapus SEMUA ' + list.length + ' pengawas dari registry? Akun pengawas yang sudah terdaftar tidak ikut terhapus.')) return;
-      PengawasRegistry.clear();
-      renderRegistry();
-      UI.toast('Registry dikosongkan.');
-    });
-
-    // ===== Import Excel =====
-    document.getElementById('xlsIn').addEventListener('change', async (e) => {
-      const file = e.target.files[0];
-      if (!file) return;
-      try {
-        const buf = await U.readFileAsArrayBuffer(file);
-        const wb = new ExcelJS.Workbook();
-        await wb.xlsx.load(buf);
-        const result = await extractFromWorkbook(wb);
-        const out = document.getElementById('importResult');
-        if (!result.rows.length) {
-          out.innerHTML = '<div class="alert alert-warning">Tidak ada baris dengan kolom Nama+NIP yang terdeteksi. Pastikan file punya header "Nama Pengawas" atau "NAMA" dan "NIP Pengawas" atau "NIP".</div>';
-          return;
-        }
-        out.innerHTML = `<div class="alert alert-success mb-0"><i class="bi bi-check-circle"></i> <strong>${result.added}</strong> pengawas baru ditambahkan, <strong>${result.updated}</strong> di-update. Total registry: <strong>${result.total}</strong>.</div>`;
-        renderRegistry();
-        UI.toast('Import berhasil: ' + (result.added + result.updated) + ' pengawas tersimpan.');
-      } catch (err) {
-        console.error(err);
-        UI.toast('Gagal baca file: ' + err.message, 'danger');
-      }
-    });
-
-    async function extractFromWorkbook(wb) {
-      // Cari sheet pertama yang punya kolom NIP
-      for (const ws of wb.worksheets) {
-        // Find header row (cek 5 baris pertama)
-        let headerRow = 0, namaCol = 0, nipCol = 0, wilayahCol = 0, telpCol = 0;
-        for (let r = 1; r <= Math.min(5, ws.rowCount); r++) {
-          const row = ws.getRow(r);
-          let foundNama = 0, foundNip = 0, foundWil = 0, foundTelp = 0;
-          for (let c = 1; c <= ws.columnCount; c++) {
-            const v = String(row.getCell(c).value || '').toLowerCase();
-            if (!v) continue;
-            if (!foundNama && /(^|\s)nama\b/.test(v)) { foundNama = c; }
-            if (!foundNip && /\bnip\b/.test(v)) { foundNip = c; }
-            if (!foundWil && /(wilayah|kkm|jenjang tugas)/.test(v)) { foundWil = c; }
-            if (!foundTelp && /(telp|telepon|wa|telpon|hp)/.test(v)) { foundTelp = c; }
-          }
-          if (foundNama && foundNip) { headerRow = r; namaCol = foundNama; nipCol = foundNip; wilayahCol = foundWil; telpCol = foundTelp; break; }
-        }
-        if (!headerRow) continue;
-        const out = [];
-        for (let r = headerRow + 1; r <= ws.rowCount; r++) {
-          const row = ws.getRow(r);
-          const nama = String(row.getCell(namaCol).value || '').trim();
-          let nipRaw = row.getCell(nipCol).value;
-          if (nipRaw && typeof nipRaw === 'object' && 'result' in nipRaw) nipRaw = nipRaw.result;
-          const nip = String(nipRaw || '').replace(/[^0-9]/g, '');
-          if (!nama || !nip || nip.length < 15) continue;
-          const wilayah = wilayahCol ? String(row.getCell(wilayahCol).value || '').trim() : '';
-          let telp = telpCol ? row.getCell(telpCol).value : '';
-          if (telp && typeof telp === 'object' && 'result' in telp) telp = telp.result;
-          telp = String(telp || '').trim();
-          out.push({ nama, nip, wilayah, telp });
-        }
-        if (!out.length) return { rows: [], added: 0, updated: 0, total: 0 };
-        // Simpan ke registry untuk lookup nama dari NIP saat register
-        let stat = { added: 0, updated: 0, total: 0 };
-        try {
-          stat = window.PengawasRegistry?.upsertMany(out) || stat;
-        } catch (e) { console.warn('registry upsert:', e); }
-        return { rows: out, added: stat.added, updated: stat.updated, total: stat.total };
-      }
-      return { rows: [], added: 0, updated: 0, total: 0 };
-    }
 
     // ===== Tab Kode Tier (Random) =====
     // Pencarian: cocokkan semua kata kunci pada kode/tier/status/pemilik/catatan.
@@ -819,7 +647,6 @@
     window.__refreshKodeList = renderRandomList;
 
     renderRandomList();
-    renderRegistry();
     initTabAkun();
 
     // ===== Tab Kelola Akun Server (Pusat Lisensi) =====

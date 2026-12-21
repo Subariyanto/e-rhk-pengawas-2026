@@ -1,6 +1,6 @@
 // Register page — fleksibel:
 //   1. NIP kosong + Kode kosong → tier=trial (5 hari, 10 kegiatan), butuh field Nama
-//   2. NIP diisi + Kode kosong → tier=trial (5 hari), nama auto-lookup dari registry
+//   2. NIP diisi + Kode kosong → tier=trial (5 hari), nama diisi dari NIP
 //   3. NIP diisi + Kode legacy (XXXX-XXXX) → verify pakai KodeAktivasi.verify (per-NIP) → tier=full
 //   4. Kode random PREFIX-XXXX-XXXX-XXXX (TRIAL/FULL) → cek kepemilikan (1 kode = 1 AKUN):
 //        - kode belum diklaim → klaim untuk akun ini
@@ -81,12 +81,7 @@
         nipInfo.innerHTML = '<span class="text-muted">Lengkapi NIP minimal 15 digit, atau kosongkan untuk trial tanpa NIP.</span>';
         return;
       }
-      const reg = window.PengawasRegistry?.findByNip(nip);
-      if (reg && reg.nama) {
-        nipInfo.innerHTML = '<span class="text-success"><i class="bi bi-check-circle"></i> Terdaftar atas nama <strong>' + U.escapeHtml(reg.nama) + '</strong>' + (reg.wilayah ? ' &mdash; ' + U.escapeHtml(reg.wilayah) : '') + '</span>';
-      } else {
-        nipInfo.innerHTML = '<span class="text-muted">NIP tidak ditemukan di registry. Tetap bisa daftar &mdash; nama akan diisi otomatis dari NIP.</span>';
-      }
+      nipInfo.innerHTML = '<span class="text-muted">NIP siap dipakai sebagai username. Nama akan diisi otomatis dari NIP.</span>';
     }
     nipInput.addEventListener('input', refreshNipInfo);
     refreshNipInfo();
@@ -160,9 +155,7 @@
         if (dup) return UI.toast('Email ini sudah terdaftar. Silakan login atau pakai email lain.', 'danger');
       } else {
         if (nip.length < 15) return UI.toast('NIP tidak valid (minimal 15 digit angka), atau kosongkan untuk trial tanpa NIP.', 'danger');
-        // Auto-lookup nama
-        const reg = window.PengawasRegistry?.findByNip(nip);
-        if (reg && reg.nama) nama = nama || reg.nama;
+        // Nama diisi dari NIP bila tidak disediakan
         if (!nama) nama = 'Pengawas ' + nip.slice(-4);
       }
 

@@ -176,7 +176,8 @@
       "createdAt": "2026-09-17T22:48:38.324Z",
       "usedBy": null,
       "usedAt": null,
-      "revoked": false
+      "revoked": false,
+      "serverPublishedAt": "2026-12-21T02:01:13.049Z"
     },
     {
       "code": "FULL-8RS7-AWJA-H62U",
@@ -1223,5 +1224,5 @@
       "serverPublishedAt": "2026-12-21T01:58:42.983Z"
     }
   ],
-  "updatedAt": "2026-12-21T02:01:01.728Z"
+  "updatedAt": "2026-12-21T02:01:14.476Z"
 }

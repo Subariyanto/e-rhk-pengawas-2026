@@ -1143,7 +1143,8 @@
       "createdAt": "2026-10-13T23:45:55.465Z",
       "usedBy": null,
       "usedAt": null,
-      "revoked": false
+      "revoked": false,
+      "serverPublishedAt": "2026-12-21T02:19:45.625Z"
     },
     {
       "code": "FULL-ZJW4-ZN48-6E3P",
@@ -1278,5 +1279,5 @@
       "serverPublishedAt": "2026-12-21T01:58:42.983Z"
     }
   ],
-  "updatedAt": "2026-12-21T02:19:38.078Z"
+  "updatedAt": "2026-12-21T02:19:47.069Z"
 }

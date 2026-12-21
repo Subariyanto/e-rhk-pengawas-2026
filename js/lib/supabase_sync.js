@@ -68,6 +68,19 @@
   const VPS_ANON_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJyb2xlIjoiYW5vbiIsImlzcyI6InN1cGFiYXNlIiwiaWF0IjoxNzkyOTkxMzgyLCJleHAiOjIxMDgzNTEzODJ9.PLdEjj-1BO106pt04M9Xg5Tlx2PuJIiskJRA1P10FlY';
   const VPS_APP_ID = 'e-rhk';            // app_id di skema VPS (bukan app_slug lama)
   const VPS_TOKEN_KEY = 'erhk_vps_token';
+  // ID perangkat stabil (dipakai panel admin: tombol Perangkat).
+  const DEVICE_KEY = 'erhk_device_id';
+
+  function deviceId() {
+    try {
+      let d = localStorage.getItem(DEVICE_KEY);
+      if (!d || d.length < 8) {
+        d = 'd-' + Math.random().toString(36).slice(2) + Date.now().toString(36);
+        localStorage.setItem(DEVICE_KEY, d);
+      }
+      return d;
+    } catch (e) { return ''; }
+  }
   const VPS_TIMEOUT_MS = 12000;
 
   function backendMode() {
@@ -163,6 +176,7 @@
       app_id: VPS_APP_ID,
       username: String(username || '').trim().toLowerCase(),
       password: String(password || ''),
+      device_id: deviceId(),
     });
     if (res.netError) return { valid: null, reason: 'network_error' };
     const d = res.data || {};
@@ -188,6 +202,7 @@
       password: String(password || ''),
       fullname: fullname || '',
       madrasah: madrasah || '',
+      device_id: deviceId(),
     });
     if (res.netError) return { success: null, reason: 'network_error' };
     const d = res.data || {};
@@ -556,7 +571,7 @@
     if (!v.httpOk || !current || current.success !== true) {
       return { success: false, reason: (current && current.reason) || 'network_error' };
     }
-    const accounts = (current.accounts || []).map(a => ({ ...a, source: 'vps', read_only: true }));
+    const accounts = (current.accounts || []).map(a => ({ ...a, source: 'vps' }));
     const names = new Set(accounts.map(a => String(a.username || '').toLowerCase()));
     if (legacy && legacy.success === true) {
       (legacy.accounts || []).forEach(a => {
@@ -565,6 +580,20 @@
     }
     return { success: true, accounts, legacyUnavailable: !(legacy && legacy.success === true) };
   }
+  // Aksi admin untuk akun server baru (VPS): edit / reset-password /
+  // devices / block / unblock / delete. Admin Key diverifikasi di server.
+  async function adminAccountAction(adminKey, action, accountId, payload) {
+    if (!adminKey) return { success: false, reason: 'no_admin_key' };
+    const res = await vpsPost('/functions/v1/erhk-admin-directory', {
+      admin_key: adminKey,
+      action: action,
+      account_id: accountId,
+      payload: payload || {},
+    });
+    if (res.netError) return { success: false, reason: 'network_error' };
+    return res.data || { success: false, reason: 'bad_response' };
+  }
+
   function adminRevokeAccount(adminKey, accountId) {
     return callPusatRpc('admin_revoke_account', { p_admin_key: adminKey, p_account_id: accountId });
   }
@@ -719,6 +748,8 @@
     registerAccountSmart,
     // Admin akun (panel Pusat Lisensi)
     adminListAccounts,
+    adminAccountAction,
+    deviceId,
     adminRevokeAccount,
     adminReactivateAccount,
     adminDeleteAccount,

@@ -25,6 +25,13 @@
       network_error: 'Server tidak terjangkau.',
       not_found: 'Kode tidak ada di server.',
       has_account: 'Kode masih terpakai akun (hapus akunnya dulu).',
+      account_required: 'Akun tidak dipilih.',
+      username_taken: 'Username sudah dipakai akun lain.',
+      weak_password: 'Password minimal 6 karakter.',
+      unknown_action: 'Aksi tidak dikenal.',
+      action_unavailable: 'Aksi gagal di server.',
+      directory_unavailable: 'Direktori akun tidak tersedia.',
+      stats_unavailable: 'Statistik akun tidak tersedia.',
     };
     return m[(r && r.reason)] || ((r && r.reason) || 'gagal');
   }
@@ -197,10 +204,9 @@
       if (stats && stats.success) {
         statsEl.innerHTML = `
           <div class="row g-2 mb-2">
-            <div class="col-6 col-md-3"><div class="border rounded p-2 text-center"><div class="h5 mb-0">${stats.total_accounts || 0}</div><div class="small text-muted">Total akun</div></div></div>
-            <div class="col-6 col-md-3"><div class="border rounded p-2 text-center"><div class="h5 mb-0 text-success">${stats.active_accounts || 0}</div><div class="small text-muted">Aktif</div></div></div>
-            <div class="col-6 col-md-3"><div class="border rounded p-2 text-center"><div class="h5 mb-0 text-danger">${stats.revoked_accounts || 0}</div><div class="small text-muted">Dicabut</div></div></div>
-            <div class="col-6 col-md-3"><div class="border rounded p-2 text-center"><div class="h5 mb-0 text-primary">${stats.codes_with_account || 0}</div><div class="small text-muted">Kode terpakai</div></div></div>
+            <div class="col-12 col-md-4"><div class="border rounded p-2 text-center"><div class="h4 mb-0 text-info">${stats.total_accounts || 0}</div><div class="small text-muted">Akun Terdaftar</div></div></div>
+            <div class="col-6 col-md-4"><div class="border rounded p-2 text-center"><div class="h4 mb-0 text-success">${stats.active_accounts || 0}</div><div class="small text-muted">Akun Aktif</div></div></div>
+            <div class="col-6 col-md-4"><div class="border rounded p-2 text-center"><div class="h4 mb-0 text-danger">${stats.revoked_accounts || 0}</div><div class="small text-muted">Akun Diblokir</div></div></div>
           </div>`;
       }
 
@@ -211,60 +217,159 @@
 
       listEl.innerHTML = `
         <div class="card"><div class="table-responsive"><table class="table table-sm table-hover align-middle mb-0">
-          <thead><tr>
-            <th>Username</th><th>Nama</th><th>Role</th><th>Status</th><th>Kode</th><th>Tier</th>
-            <th>Login terakhir</th><th>Dibuat</th><th class="text-end" style="width:14rem;">Aksi</th>
+          <thead class="table-light"><tr>
+            <th>Username</th><th>Nama</th><th>Madrasah</th><th>Kabupaten</th><th>Role</th>
+            <th>Status</th><th>Kode</th><th>Tier</th><th>Login Terakhir</th><th class="text-end" style="width:11.5rem;">Aksi</th>
           </tr></thead>
           <tbody>
-            ${accounts.map(a => `
-              <tr>
+            ${accounts.map(a => {
+              const blocked = a.status !== 'active';
+              return `<tr>
                 <td style="font-family:'Courier New',monospace;font-size:.85em;">${U.escapeHtml(a.username)}</td>
-                <td>${U.escapeHtml(a.fullname || '-')}${a.madrasah ? `<div class="small text-muted">${U.escapeHtml(a.madrasah)}</div>` : ''}</td>
+                <td>${U.escapeHtml(a.fullname || '-')}</td>
+                <td class="small">${U.escapeHtml(a.madrasah || '-')}</td>
+                <td class="small">${U.escapeHtml(a.kabupaten || '-')}</td>
                 <td><span class="badge ${a.role === 'admin' ? 'bg-success' : 'bg-secondary'}">${U.escapeHtml(a.role || 'user')}</span></td>
-                <td><span class="badge ${a.status === 'active' ? 'bg-success' : 'bg-danger'}">${a.status === 'active' ? 'aktif' : 'dicabut'}</span></td>
+                <td><span class="badge ${blocked ? 'bg-danger' : 'bg-success'}">${blocked ? 'Diblokir' : 'Aktif'}</span></td>
                 <td style="font-family:'Courier New',monospace;font-size:.8em;">${U.escapeHtml(a.license_code || '-')}</td>
                 <td>${U.escapeHtml(a.tier || '-')}</td>
                 <td class="small text-muted">${fmt(a.last_login_at)}</td>
-                <td class="small text-muted">${fmt(a.created_at)}</td>
-                <td class="text-end">
-                  ${a.read_only ? '<span class="badge bg-info text-dark" title="Akun server baru; tindakan server lama tidak diterapkan ke akun ini">Server baru · hanya lihat</span>' : `                  ${a.status === 'active'
-                    ? `<button class="btn btn-sm btn-outline-warning" data-revoke="${U.escapeHtml(a.id)}" title="Cabut akun">🚫</button>`
-                    : `<button class="btn btn-sm btn-outline-success" data-reactivate="${U.escapeHtml(a.id)}" title="Aktifkan kembali">✅</button>`}
-                  <button class="btn btn-sm btn-outline-secondary" data-reset="${U.escapeHtml(a.id)}" data-username="${U.escapeHtml(a.username)}" title="Reset password">🔑</button>
-                  <button class="btn btn-sm btn-outline-danger" data-del="${U.escapeHtml(a.id)}" title="Hapus akun (kode bebas dipakai lagi)">🗑️</button>`}
+                <td class="text-end text-nowrap">
+                  <button class="btn btn-sm btn-outline-warning" data-ak-edit="${U.escapeHtml(a.id)}" title="Edit Identitas"><i class="bi bi-pencil"></i></button>
+                  <button class="btn btn-sm btn-outline-primary" data-ak-reset="${U.escapeHtml(a.id)}" data-username="${U.escapeHtml(a.username)}" title="Reset Password"><i class="bi bi-key"></i></button>
+                  <button class="btn btn-sm btn-outline-info" data-ak-devices="${U.escapeHtml(a.id)}" data-username="${U.escapeHtml(a.username)}" title="Perangkat"><i class="bi bi-phone"></i></button>
+                  ${blocked
+                    ? `<button class="btn btn-sm btn-outline-success" data-ak-unblock="${U.escapeHtml(a.id)}" title="Buka Blokir Akun"><i class="bi bi-unlock"></i></button>`
+                    : `<button class="btn btn-sm btn-outline-secondary" data-ak-block="${U.escapeHtml(a.id)}" title="Blokir Akun"><i class="bi bi-lock"></i></button>`}
+                  <button class="btn btn-sm btn-outline-danger" data-ak-del="${U.escapeHtml(a.id)}" data-username="${U.escapeHtml(a.username)}" title="Hapus Akun"><i class="bi bi-trash"></i></button>
                 </td>
-              </tr>`).join('')}
+              </tr>`;
+            }).join('')}
           </tbody>
         </table></div></div>
-        <div class="small text-muted mt-2">Dicabut = akun tidak bisa login, tapi data lokal di perangkat tidak dihapus. Hapus = kode aktivasi bebas dipakai akun baru.</div>
+        <div class="small text-muted mt-2">Diblokir = akun tidak bisa login, tapi data lokal di perangkat tidak dihapus. Hapus = kode aktivasi bebas dipakai akun baru.</div>
       `;
 
-      listEl.querySelectorAll('button[data-revoke]').forEach(b => b.addEventListener('click', async () => {
-        if (!await UI.confirmDialog('Cabut akun ini? Pengguna tidak bisa login lagi (data lokalnya tetap ada).')) return;
-        const r = await SupabaseSync.adminRevokeAccount(key, b.dataset.revoke);
-        UI.toast(r && r.success ? 'Akun dicabut.' : 'Gagal mencabut akun.', r && r.success ? 'success' : 'danger');
-        load();
+      const find = (id) => accounts.find(x => String(x.id) === String(id)) || null;
+
+      async function run(action, id, payload, okMsg, confirmMsg) {
+        if (confirmMsg && !await UI.confirmDialog(confirmMsg)) return false;
+        const r = await SupabaseSync.adminAccountAction(key, action, id, payload);
+        const ok = r && r.success === true;
+        if (!ok && action !== 'devices') {
+          UI.toast('Gagal: ' + reasonMsg(r), 'danger');
+        }
+        if (ok && okMsg) UI.toast(okMsg, 'success');
+        return ok ? r : false;
+      }
+
+      // --- Edit Identitas ---
+      listEl.querySelectorAll('button[data-ak-edit]').forEach(b => b.addEventListener('click', () => {
+        const a = find(b.dataset.akEdit);
+        if (!a) return;
+        UI.showModal('Edit Identitas Akun', `
+          <div class="mb-2"><label class="form-label small fw-bold">Username</label><input class="form-control" id="ea-username" value="${U.escapeHtml(a.username || '')}" autocomplete="off"></div>
+          <div class="mb-2"><label class="form-label small fw-bold">Nama Lengkap</label><input class="form-control" id="ea-nama" value="${U.escapeHtml(a.fullname || '')}"></div>
+          <div class="mb-2"><label class="form-label small fw-bold">Nama Madrasah</label><input class="form-control" id="ea-madrasah" value="${U.escapeHtml(a.madrasah || '')}"></div>
+          <div class="mb-2"><label class="form-label small fw-bold">Kabupaten/Kota</label><input class="form-control" id="ea-kabupaten" value="${U.escapeHtml(a.kabupaten || '')}"></div>
+          <div class="mb-2"><label class="form-label small fw-bold">Role</label>
+            <select class="form-select" id="ea-role">
+              <option value="pengawas"${a.role === 'pengawas' ? ' selected' : ''}>Pengawas - Pembina</option>
+              <option value="kamad"${a.role === 'kamad' ? ' selected' : ''}>Kepala Madrasah (Kamad)</option>
+              <option value="user"${!a.role || a.role === 'user' ? ' selected' : ''}>Pengguna</option>
+            </select>
+          </div>
+          <button class="btn btn-warning w-100" id="ea-save"><i class="bi bi-check-circle"></i> Simpan</button>`, {
+          onMount: (wrap, close) => {
+            wrap.querySelector('#ea-save').addEventListener('click', async () => {
+              const username = String(wrap.querySelector('#ea-username').value || '').trim().toLowerCase();
+              if (!username) return UI.toast('Username wajib diisi.', 'danger');
+              const btn = wrap.querySelector('#ea-save');
+              btn.disabled = true;
+              const r = await run('edit', a.id, {
+                username,
+                fullname: wrap.querySelector('#ea-nama').value.trim(),
+                madrasah: wrap.querySelector('#ea-madrasah').value.trim(),
+                kabupaten: wrap.querySelector('#ea-kabupaten').value.trim(),
+                role: wrap.querySelector('#ea-role').value,
+              }, 'Identitas akun diperbarui.');
+              btn.disabled = false;
+              if (r) { close(); load(); }
+            });
+          },
+        });
       }));
-      listEl.querySelectorAll('button[data-reactivate]').forEach(b => b.addEventListener('click', async () => {
-        const r = await SupabaseSync.adminReactivateAccount(key, b.dataset.reactivate);
-        UI.toast(r && r.success ? 'Akun diaktifkan kembali.' : 'Gagal mengaktifkan akun.', r && r.success ? 'success' : 'danger');
-        load();
+
+      // --- Reset Password ---
+      listEl.querySelectorAll('button[data-ak-reset]').forEach(b => b.addEventListener('click', () => {
+        const a = find(b.dataset.akReset);
+        if (!a) return;
+        UI.showModal('Reset Password', `
+          <p class="small text-muted">Akun: <code>${U.escapeHtml(a.username)}</code></p>
+          <div class="mb-2"><label class="form-label small fw-bold">Password Baru</label><input class="form-control" id="rp-pass" placeholder="Minimal 6 karakter"></div>
+          <div class="form-text mb-2">Gunakan kombinasi huruf &amp; angka, lalu bagikan ke pemilik akun.</div>
+          <button class="btn btn-primary w-100" id="rp-save"><i class="bi bi-check-circle"></i> Reset Password</button>`, {
+          onMount: (wrap, close) => {
+            wrap.querySelector('#rp-save').addEventListener('click', async () => {
+              const pw = String(wrap.querySelector('#rp-pass').value || '');
+              if (pw.length < 6) return UI.toast('Password minimal 6 karakter.', 'danger');
+              const btn = wrap.querySelector('#rp-save');
+              btn.disabled = true;
+              const r = await run('reset-password', a.id, { password: pw }, 'Password direset. Beri tahu pengguna password barunya.');
+              btn.disabled = false;
+              if (r) close();
+            });
+          },
+        });
       }));
-      listEl.querySelectorAll('button[data-reset]').forEach(b => b.addEventListener('click', async () => {
-        const u = b.dataset.username;
-        const np = prompt('Password baru untuk akun "' + u + '" (min 6):');
-        if (!np) return;
-        if (String(np).length < 6) return UI.toast('Password minimal 6 karakter.', 'danger');
-        const hash = await SupabaseSync.accountHash(u, np);
-        if (!hash) return UI.toast('Gagal menghitung hash password.', 'danger');
-        const r = await SupabaseSync.adminResetAccountPassword(key, b.dataset.reset, hash);
-        UI.toast(r && r.success ? 'Password direset. Beri tahu pengguna password baru.' : 'Gagal reset password.', r && r.success ? 'success' : 'danger');
+
+      // --- Perangkat ---
+      listEl.querySelectorAll('button[data-ak-devices]').forEach(b => b.addEventListener('click', () => {
+        const a = find(b.dataset.akDevices);
+        if (!a) return;
+        UI.showModal('Perangkat Akun: ' + a.username,
+          '<div class="text-center py-3"><span class="spinner-border spinner-border-sm"></span> Memuat…</div>', {
+          size: 'lg',
+          onMount: async (wrap) => {
+            const r = await SupabaseSync.adminAccountAction(key, 'devices', a.id, {});
+            if (!r || r.success !== true) {
+              wrap.innerHTML = `<div class="alert alert-danger mb-0">Gagal memuat perangkat. ${U.escapeHtml(reasonMsg(r))}</div>`;
+              return;
+            }
+            const rows = Array.isArray(r.devices) ? r.devices : [];
+            if (!rows.length) {
+              wrap.innerHTML = '<div class="text-center text-muted py-3"><i class="bi bi-inbox"></i> Belum ada perangkat tercatat. Perangkat tercatat otomatis saat pengguna login.</div>';
+              return;
+            }
+            wrap.innerHTML = `
+              <div class="table-responsive"><table class="table table-sm align-middle mb-0">
+                <thead class="table-light"><tr><th>Device ID</th><th>Perangkat / Browser</th><th>Pertama</th><th>Terakhir</th></tr></thead>
+                <tbody>${rows.map(d => `<tr>
+                  <td style="font-family:'Courier New',monospace;font-size:.78em;">${U.escapeHtml(d.device_id || '-')}</td>
+                  <td class="small">${U.escapeHtml(d.user_agent || '-')}</td>
+                  <td class="small text-muted">${fmt(d.first_seen)}</td>
+                  <td class="small text-muted">${fmt(d.last_seen)}</td>
+                </tr>`).join('')}</tbody>
+              </table></div>
+              <div class="small text-muted mt-2">Hanya device ID &amp; user agent. IP dan lokasi tidak disimpan.</div>`;
+          },
+        });
       }));
-      listEl.querySelectorAll('button[data-del]').forEach(b => b.addEventListener('click', async () => {
-        if (!await UI.confirmDialog('HAPUS akun ini dari server? Kode aktivasi menjadi bebas dipakai akun baru. Tindakan ini tidak bisa dibatalkan.')) return;
-        const r = await SupabaseSync.adminDeleteAccount(key, b.dataset.del);
-        UI.toast(r && r.success ? 'Akun dihapus.' : 'Gagal menghapus akun.', r && r.success ? 'success' : 'danger');
-        load();
+
+      // --- Blokir / Buka Blokir ---
+      listEl.querySelectorAll('button[data-ak-block]').forEach(b => b.addEventListener('click', async () => {
+        if (await run('block', b.dataset.akBlock, {}, 'Akun diblokir. Pengguna tidak bisa login.',
+          'Blokir akun ini? Pengguna tidak bisa login lagi (data lokalnya tetap ada).')) load();
+      }));
+      listEl.querySelectorAll('button[data-ak-unblock]').forEach(b => b.addEventListener('click', async () => {
+        if (await run('unblock', b.dataset.akUnblock, {}, 'Blokir dibuka. Akun bisa login kembali.')) load();
+      }));
+
+      // --- Hapus Akun ---
+      listEl.querySelectorAll('button[data-ak-del]').forEach(b => b.addEventListener('click', async () => {
+        if (await run('delete', b.dataset.akDel, {},
+          'Akun dihapus. Kode aktivasi bebas dipakai akun baru.',
+          'HAPUS akun "' + (b.dataset.username || '') + '" dari server? Kode aktivasi menjadi bebas dipakai akun baru. Tindakan ini tidak bisa dibatalkan.')) load();
       }));
     }
 

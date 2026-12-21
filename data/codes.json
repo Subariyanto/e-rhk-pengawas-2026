@@ -1166,7 +1166,8 @@
       "usedBy": null,
       "usedAt": null,
       "revoked": false,
-      "note": "Nurchasanah"
+      "note": "Nurchasanah",
+      "serverPublishedAt": "2026-12-21T02:08:09.251Z"
     },
     {
       "code": "FULL-B8D4-XGZ8-549H",
@@ -1232,5 +1233,5 @@
       "serverPublishedAt": "2026-12-21T01:58:42.983Z"
     }
   ],
-  "updatedAt": "2026-12-21T02:03:12.840Z"
+  "updatedAt": "2026-12-21T02:08:11.001Z"
 }

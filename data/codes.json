@@ -315,7 +315,8 @@
       "createdAt": "2026-08-28T06:15:42.802Z",
       "usedBy": null,
       "usedAt": null,
-      "revoked": false
+      "revoked": false,
+      "serverPublishedAt": "2026-12-21T02:08:14.380Z"
     },
     {
       "code": "FULL-BF5W-XN48-VNBE",
@@ -1233,5 +1234,5 @@
       "serverPublishedAt": "2026-12-21T01:58:42.983Z"
     }
   ],
-  "updatedAt": "2026-12-21T02:08:11.001Z"
+  "updatedAt": "2026-12-21T02:08:16.169Z"
 }

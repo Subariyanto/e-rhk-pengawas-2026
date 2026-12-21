@@ -1187,7 +1187,8 @@
       "createdAt": "2026-12-09T10:02:03.416Z",
       "usedBy": null,
       "usedAt": null,
-      "revoked": false
+      "revoked": false,
+      "serverPublishedAt": "2026-12-21T02:19:24.833Z"
     },
     {
       "code": "FULL-RNV9-2LAD-64PH",
@@ -1274,5 +1275,5 @@
       "serverPublishedAt": "2026-12-21T01:58:42.983Z"
     }
   ],
-  "updatedAt": "2026-12-21T02:19:22.468Z"
+  "updatedAt": "2026-12-21T02:19:26.537Z"
 }

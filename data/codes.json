@@ -1127,7 +1127,8 @@
       "usedBy": null,
       "usedAt": null,
       "revoked": false,
-      "note": "Emi Rosidah"
+      "note": "Emi Rosidah",
+      "serverPublishedAt": "2026-12-21T02:20:34.976Z"
     },
     {
       "code": "FULL-Z5J2-PUTY-GL7T",
@@ -1289,5 +1290,5 @@
       "serverPublishedAt": "2026-12-21T01:58:42.983Z"
     }
   ],
-  "updatedAt": "2026-12-21T02:20:33.541Z"
+  "updatedAt": "2026-12-21T02:20:36.845Z"
 }

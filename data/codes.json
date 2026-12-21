@@ -419,7 +419,8 @@
       "createdAt": "2026-06-12T16:08:12.381Z",
       "usedBy": null,
       "usedAt": null,
-      "revoked": false
+      "revoked": false,
+      "serverPublishedAt": "2026-12-21T02:15:52.679Z"
     },
     {
       "code": "FULL-DK89-9RKD-X3DH",
@@ -1240,5 +1241,5 @@
       "serverPublishedAt": "2026-12-21T01:58:42.983Z"
     }
   ],
-  "updatedAt": "2026-12-21T02:15:49.653Z"
+  "updatedAt": "2026-12-21T02:15:54.375Z"
 }

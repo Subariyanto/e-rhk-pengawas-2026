@@ -37,7 +37,8 @@
       "createdAt": "2026-06-12T16:08:12.382Z",
       "usedBy": null,
       "usedAt": null,
-      "revoked": false
+      "revoked": false,
+      "serverPublishedAt": "2026-12-21T01:59:02.188Z"
     },
     {
       "code": "FULL-4FTE-73TE-V4J9",
@@ -1209,5 +1210,5 @@
       "serverPublishedAt": "2026-12-21T01:58:42.983Z"
     }
   ],
-  "updatedAt": "2026-12-21T01:58:58.678Z"
+  "updatedAt": "2026-12-21T01:59:03.606Z"
 }

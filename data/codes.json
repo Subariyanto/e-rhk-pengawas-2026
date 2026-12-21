@@ -277,7 +277,8 @@
       "usedBy": null,
       "usedAt": null,
       "revoked": false,
-      "note": "Syamsul Arifin"
+      "note": "Syamsul Arifin",
+      "serverPublishedAt": "2026-12-21T02:01:38.309Z"
     },
     {
       "code": "FULL-B8LW-Y7PF-JCGE",
@@ -1227,5 +1228,5 @@
       "serverPublishedAt": "2026-12-21T01:58:42.983Z"
     }
   ],
-  "updatedAt": "2026-12-21T02:01:36.413Z"
+  "updatedAt": "2026-12-21T02:01:39.875Z"
 }

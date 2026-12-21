@@ -439,7 +439,8 @@
       "usedBy": null,
       "usedAt": null,
       "revoked": false,
-      "note": "Samsul. Hidayat"
+      "note": "Samsul. Hidayat",
+      "serverPublishedAt": "2026-12-21T02:17:02.626Z"
     },
     {
       "code": "FULL-DMTZ-SPRJ-DJXB",
@@ -1246,5 +1247,5 @@
       "serverPublishedAt": "2026-12-21T01:58:42.983Z"
     }
   ],
-  "updatedAt": "2026-12-21T02:16:36.998Z"
+  "updatedAt": "2026-12-21T02:17:04.051Z"
 }

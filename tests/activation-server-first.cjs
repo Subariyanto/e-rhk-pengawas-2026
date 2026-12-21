@@ -38,5 +38,25 @@ const click=id=>node(id).handlers.click();
  assert.match(node('randomList').innerHTML,/Belum dikonfirmasi server/);
  assert.match(node('randomList').innerHTML,/data-publish="FULL-LEGACY-LOCAL"/);
  assert.match(node('randomList').innerHTML,/data-copy="FULL-LEGACY-LOCAL"[^>]*disabled/);
+ // Status categories are exclusive: revoked takes precedence over used.
+ records = [
+ {code:'FULL-UNUSED-ALPHA',tier:'full',note:'Alpha'},
+ {code:'FULL-USED-BETA',tier:'full',usedBy:'user-test',note:'Beta'},
+ {code:'FULL-REVOKED-GAMMA',tier:'full',revoked:true},
+ {code:'FULL-REVOKED-USED',tier:'full',revoked:true,usedBy:'user-test'}
+ ];
+ ctx.Page.AdminAktivasi();
+ assert.match(output,/id="kodeStatusFilter"/);
+ for (const [value,expected] of [['unused',['FULL-UNUSED-ALPHA']],['activated',['FULL-USED-BETA']],['revoked',['FULL-REVOKED-GAMMA','FULL-REVOKED-USED']],['',records.map(c=>c.code)]]) {
+  node('kodeStatusFilter').value=value;node('kodeStatusFilter').handlers.change();
+  const html=node('randomList').innerHTML;
+  for (const c of records) assert.equal(html.includes(c.code),expected.includes(c.code),value+': '+c.code);
+ }
+ node('kodeStatusFilter').value='unused';node('kodeFilter').value='Alpha';node('kodeFilter').handlers.input();
+ assert.match(node('randomList').innerHTML,/FULL-UNUSED-ALPHA/);
+ node('kodeFilter').value='Beta';node('kodeFilter').handlers.input();
+ assert.match(node('randomList').innerHTML,/Tidak ada kode yang cocok/);
+ assert.match(node('kodeFilterInfo').textContent,/0 dari 4/);
+ console.log('PASS: all four status filters, revoked precedence, combined search and empty results.');
  console.log('PASS: missing key, bad key, offline, server-first single/batch, tier mapping, pending state, double-click guard, legacy publication button and sharing guard.');
 })().catch(e=>{console.error(e);process.exitCode=1;});

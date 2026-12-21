@@ -121,7 +121,15 @@
               <div class="col-md-5">
                 <input id="kodeFilter" class="form-control form-control-sm" placeholder="Cari kode / tier / status / pemilik / catatan…" autocomplete="off" />
               </div>
-              <div class="col-md-7 small text-muted" id="kodeFilterInfo"></div>
+              <div class="col-md-3">
+                <select id="kodeStatusFilter" class="form-select form-select-sm" aria-label="Filter status kode aktivasi">
+                  <option value="">Semua Status</option>
+                  <option value="unused">Belum Dipakai</option>
+                  <option value="activated">Sudah Diaktivasi</option>
+                  <option value="revoked">Dicabut</option>
+                </select>
+              </div>
+              <div class="col-md-4 small text-muted" id="kodeFilterInfo"></div>
             </div>
             <div id="randomList"></div>
           </div></div>
@@ -373,21 +381,28 @@
         return;
       }
       const q = String((filterEl && filterEl.value) || '').trim();
-      const list = q ? all.filter(c => matchAllTokens(kodeHaystack(c), q)) : all.slice();
+      const statusEl = document.getElementById('kodeStatusFilter');
+      const status = String((statusEl && statusEl.value) || '');
+      const list = all.filter(c => {
+        const matchesStatus = status === 'unused' ? !c.usedBy && !c.revoked
+          : status === 'activated' ? !!c.usedBy && !c.revoked
+          : status === 'revoked' ? !!c.revoked : true;
+        return matchesStatus && (!q || matchAllTokens(kodeHaystack(c), q));
+      });
       if (infoEl) {
-        infoEl.textContent = q
+        infoEl.textContent = (q || status)
           ? ('Menampilkan ' + list.length + ' dari ' + all.length + ' kode.')
           : (all.length + ' kode tersimpan.');
       }
       if (!list.length) {
-        wrap.innerHTML = '<div class="text-center text-muted p-4"><div style="font-size:40px;opacity:.3">🔍</div><div class="mt-2">Tidak ada kode yang cocok dengan pencarian <strong>' + U.escapeHtml(q) + '</strong>.</div></div>';
+        wrap.innerHTML = '<div class="text-center text-muted p-4"><div style="font-size:40px;opacity:.3">🔍</div><div class="mt-2">Tidak ada kode yang cocok dengan filter status dan pencarian.</div></div>';
         return;
       }
       wrap.innerHTML = `
         ${remoteOnly.length ? '<div class="alert alert-warning py-2 small d-flex flex-wrap align-items-center gap-2 mb-2"><i class="bi bi-cloud-download"></i><span>Ada <strong>' + remoteOnly.length + '</strong> kode di gh-pages yang belum ada di perangkat ini.</span><button class="btn btn-sm btn-warning" id="btnImportRemote">Impor</button></div>' : ''}
         <div class="d-flex justify-content-between align-items-center mb-2 flex-wrap gap-2">
-          <div><strong>${list.length}</strong> kode ditampilkan${q ? ' (dari ' + all.length + ')' : ''}.</div>
-          <div class="small text-muted">Aktif: ${all.filter(c=>!c.usedBy && !c.revoked).length} | Terpakai: ${all.filter(c=>c.usedBy).length} | Dicabut: ${all.filter(c=>c.revoked).length}</div>
+          <div><strong>${list.length}</strong> kode ditampilkan${(q || status) ? ' (dari ' + all.length + ')' : ''}.</div>
+          <div class="small text-muted">Belum Dipakai: ${all.filter(c=>!c.usedBy && !c.revoked).length} | Sudah Diaktivasi: ${all.filter(c=>c.usedBy && !c.revoked).length} | Dicabut: ${all.filter(c=>c.revoked).length}</div>
         </div>
         <div class="table-responsive" style="max-height:520px;">
           <table class="table table-sm table-hover align-middle mb-0">
@@ -793,6 +808,9 @@
         if (e.key === 'Escape') { kodeFilterEl.value = ''; renderRandomList(); }
       });
     }
+
+    const kodeStatusEl = document.getElementById('kodeStatusFilter');
+    if (kodeStatusEl) kodeStatusEl.addEventListener('change', renderRandomList);
 
     window.__refreshKodeList = renderRandomList;
 

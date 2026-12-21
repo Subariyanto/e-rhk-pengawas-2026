@@ -484,7 +484,8 @@
       "usedBy": null,
       "usedAt": null,
       "revoked": false,
-      "note": "Jumaliyah"
+      "note": "Jumaliyah",
+      "serverPublishedAt": "2026-12-21T02:17:12.166Z"
     },
     {
       "code": "FULL-EGVR-9J82-AY3N",
@@ -544,7 +545,8 @@
       "createdAt": "2026-09-28T12:31:22.802Z",
       "usedBy": null,
       "usedAt": null,
-      "revoked": false
+      "revoked": false,
+      "serverPublishedAt": "2026-12-21T02:17:14.291Z"
     },
     {
       "code": "FULL-GJLY-RU84-XES9",
@@ -1249,5 +1251,5 @@
       "serverPublishedAt": "2026-12-21T01:58:42.983Z"
     }
   ],
-  "updatedAt": "2026-12-21T02:17:12.517Z"
+  "updatedAt": "2026-12-21T02:17:15.708Z"
 }

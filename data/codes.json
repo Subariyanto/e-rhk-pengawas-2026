@@ -92,7 +92,8 @@
       "createdAt": "2026-06-12T16:08:15.934Z",
       "usedBy": null,
       "usedAt": null,
-      "revoked": false
+      "revoked": false,
+      "serverPublishedAt": "2026-12-21T02:00:38.832Z"
     },
     {
       "code": "FULL-5HQJ-DBJC-J5U3",
@@ -109,7 +110,8 @@
       "createdAt": "2026-09-26T01:33:37.245Z",
       "usedBy": null,
       "usedAt": null,
-      "revoked": false
+      "revoked": false,
+      "serverPublishedAt": "2026-12-21T02:00:40.661Z"
     },
     {
       "code": "FULL-6CHS-M5HH-44VB",
@@ -1217,5 +1219,5 @@
       "serverPublishedAt": "2026-12-21T01:58:42.983Z"
     }
   ],
-  "updatedAt": "2026-12-21T02:00:38.167Z"
+  "updatedAt": "2026-12-21T02:00:42.068Z"
 }

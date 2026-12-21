@@ -30,8 +30,8 @@ function checkTabs(active) {
 (async()=>{
  ctx.Page.AdminAktivasi();checkTabs('Kode Aktivasi');
  assert.match(output,/<div id="tabAkun" hidden>/);assert.match(output,/<div id="tabRandom">/);
- assert.match(output,/<details[^>]*id="tabSync">/);
- for (const id of ['btnGenFull','btnGenTrial','btnGen10Full','btnGen10Trial','btnClearUsed','btnSavePat','btnPullFromGh','btnSyncNow','btnRegistryAdd','btnRegistryClear','xlsIn','btnAkunLoad','btnAkunOpenFull','btnRandomExportCsv','btnRandomExportXlsx','btnRandomPrint','btnExportBundle']) assert.ok(node(id).handlers.click || node(id).handlers.change, id+' handler retained');
+ assert.ok(!output.includes('id="tabSync"'));assert.ok(!output.includes('id="btnExportBundle"'));assert.ok(!output.includes('id="patIn"'));
+ for (const id of ['btnGenFull','btnGenTrial','btnGen10Full','btnGen10Trial','btnClearUsed','btnRegistryAdd','btnRegistryClear','xlsIn','btnAkunLoad','btnAkunOpenFull','btnRandomExportCsv','btnRandomExportXlsx','btnRandomPrint']) assert.ok(node(id).handlers.click || node(id).handlers.change, id+' handler retained');
  assert.equal(mutations,0);await node('btnGenFull').handlers.click();assert.equal(mutations,0);assert.equal(generated.length,0); // No Admin Key: never issue a local-only active code.
  ctx.location.hash='#/admin/aktivasi?view=akun';ctx.Page.AdminAktivasi();checkTabs('Kelola Akun');
  assert.match(output,/<div id="tabRandom" hidden>/);assert.match(output,/<div id="tabAkun">/);

@@ -115,7 +115,6 @@
                 <button class="btn btn-sm btn-outline-success" id="btnRandomExportCsv"><i class="bi bi-filetype-csv"></i> Export CSV</button>
                 <button class="btn btn-sm btn-outline-success" id="btnRandomExportXlsx"><i class="bi bi-file-earmark-excel"></i> Export Excel</button>
                 <button class="btn btn-sm btn-outline-success" id="btnRandomPrint"><i class="bi bi-printer"></i> Cetak</button>
-                <button class="btn btn-sm btn-warning" id="btnExportBundle"><i class="bi bi-cloud-arrow-up"></i> Export untuk Bundled (cross-device)</button>
               </div>
             </div>
             <div class="row g-2 align-items-center mb-2">
@@ -126,54 +125,6 @@
             </div>
             <div id="randomList"></div>
           </div></div>
-          <details class="mt-3 mb-3" id="tabSync">
-            <summary class="fw-semibold mb-2">Lanjutan: sinkronisasi GitHub &amp; inbox aktivasi</summary>
-          <div class="card mb-3"><div class="card-body">
-            <h5 class="card-title mb-2"><i class="bi bi-cloud-arrow-up"></i> Sinkronisasi Kode Lintas Device</h5>
-            <p class="small text-muted mb-3">Sekali setup GitHub Personal Access Token (PAT). Setelah itu, setiap kali Anda generate / revoke / hapus kode, sistem otomatis push ke <code>gh-pages/data/codes.json</code>. User di HP / device manapun bisa langsung pakai kode itu (auto-fetch saat buka aplikasi).</p>
-
-            <div class="alert alert-info small">
-              <strong>Cara dapat PAT (gratis, 5 menit):</strong>
-              <ol class="mb-0 ps-3">
-                <li>Buka <a href="https://github.com/settings/personal-access-tokens/new" target="_blank">github.com/settings/personal-access-tokens/new</a></li>
-                <li>Token name: <code>e-RHK Pengawas Sync</code></li>
-                <li>Resource owner: <strong>Subariyanto</strong></li>
-                <li>Repository access: <strong>Only select repositories</strong> → pilih <code>e-rhk-pengawas-2026</code></li>
-                <li>Permissions → Repository permissions → <strong>Contents: Read and write</strong></li>
-                <li>Klik Generate token → salin token (mulai dengan <code>github_pat_...</code>)</li>
-                <li>Paste di field di bawah, klik Simpan + Test</li>
-              </ol>
-            </div>
-
-            <div class="row g-2 align-items-end">
-              <div class="col-md-9">
-                <label class="form-label">GitHub Personal Access Token</label>
-                <input id="patIn" class="form-control" type="password" placeholder="github_pat_..." autocomplete="off" />
-                <div class="form-text">Disimpan di localStorage browser admin saja. Tidak diupload ke server.</div>
-              </div>
-              <div class="col-md-3 d-grid">
-                <button class="btn btn-success" id="btnSavePat"><i class="bi bi-shield-check"></i> Simpan + Test</button>
-              </div>
-            </div>
-            <div class="mt-2 d-flex gap-2 flex-wrap">
-              <button class="btn btn-sm btn-outline-secondary" id="btnRevealPat"><i class="bi bi-eye"></i> Tampilkan/Sembunyikan</button>
-              <button class="btn btn-sm btn-outline-danger" id="btnClearPat"><i class="bi bi-trash"></i> Hapus PAT</button>
-              <button class="btn btn-sm btn-outline-primary ms-auto" id="btnPullFromGh"><i class="bi bi-cloud-download"></i> Tarik dari gh-pages</button>
-              <button class="btn btn-sm btn-outline-success" id="btnSyncNow"><i class="bi bi-arrow-clockwise"></i> Push Sekarang</button>
-            </div>
-            <div id="syncStatus" class="mt-3"></div>
-          </div></div>
-          <div class="card"><div class="card-body">
-            <h6 class="mb-2"><i class="bi bi-info-circle"></i> Status saat ini</h6>
-            <div id="syncInfo" class="small"></div>
-          </div></div>
-          <div class="card mt-3" id="cardSupabase" style="display:none;"><div class="card-body">
-            <h6 class="mb-2"><i class="bi bi-inbox"></i> Inbox Aktivasi (Supabase)</h6>
-            <p class="small text-muted mb-2">User aktivasi dari HP otomatis melapor ke Supabase. Klik tombol di bawah untuk tarik laporan terbaru, merge ke daftar kode (auto-isi kolom "Dipakai Oleh" + Catatan), lalu push ke gh-pages.</p>
-            <button class="btn btn-sm btn-success" id="btnPullSupabase"><i class="bi bi-cloud-download"></i> Tarik Aktivasi Terbaru</button>
-            <div id="supabaseStatus" class="small mt-2"></div>
-          </div></div>
-          </details>
         </div>
 
         <div id="tabAkun"${akunView ? '' : ' hidden'}>
@@ -379,165 +330,6 @@
         return { rows: out, added: stat.added, updated: stat.updated, total: stat.total };
       }
       return { rows: [], added: 0, updated: 0, total: 0 };
-    }
-
-    // ===== Tab Sinkronisasi (PAT + Auto-push) =====
-    function refreshSyncInfo() {
-      const info = document.getElementById('syncInfo');
-      if (!info) return;
-      const hasPat = !!window.GithubSync && window.GithubSync.hasPAT();
-      const remoteCount = (window.REMOTE_CODES || []).length;
-      const remoteUpd = window.REMOTE_CODES_UPDATED_AT;
-      const localCount = Codes.getCodes().length;
-      info.innerHTML = `
-        <div class="mb-2"><strong>PAT:</strong> ${hasPat ? '<span class="text-success"><i class="bi bi-check-circle"></i> terkonfigurasi</span> — setiap perubahan kode auto-sync ke gh-pages.' : '<span class="text-warning"><i class="bi bi-exclamation-triangle"></i> belum diset</span> — kode tersimpan di device ini saja.'}</div>
-        <div class="mb-1"><strong>Kode di gh-pages (publik):</strong> ${remoteCount} kode${remoteUpd ? ' · update terakhir: ' + remoteUpd.replace('T', ' ').slice(0, 19) + ' UTC' : ''}</div>
-        <div><strong>Kode di device ini:</strong> ${localCount} kode</div>
-        <div class="mt-2 small text-muted">URL publik: <code>${window.GithubSync ? 'https://raw.githubusercontent.com/' + window.GithubSync.REPO_OWNER + '/' + window.GithubSync.REPO_NAME + '/' + window.GithubSync.REPO_BRANCH + '/' + window.GithubSync.CODES_PATH : ''}</code></div>
-      `;
-    }
-    refreshSyncInfo();
-
-    const patIn = document.getElementById('patIn');
-    if (patIn) {
-      patIn.value = window.GithubSync ? window.GithubSync.getPAT() : '';
-      patIn.type = 'password';
-    }
-    const btnSavePat = document.getElementById('btnSavePat');
-    if (btnSavePat) btnSavePat.addEventListener('click', async () => {
-      const v = patIn.value.trim();
-      if (!v) return UI.toast('PAT kosong. Paste token dari GitHub.', 'danger');
-      if (!/^github_pat_|^ghp_/.test(v)) {
-        if (!await UI.confirmDialog('Token tidak diawali github_pat_ atau ghp_. Tetap simpan?')) return;
-      }
-      window.GithubSync.setPAT(v);
-      const status = document.getElementById('syncStatus');
-      status.innerHTML = '<div class="alert alert-info mb-0"><i class="bi bi-arrow-repeat"></i> Test PAT...</div>';
-      const t = await window.GithubSync.testPAT();
-      if (t.ok) {
-        status.innerHTML = '<div class="alert alert-success mb-0"><i class="bi bi-check-circle"></i> ' + U.escapeHtml(t.message) + '</div>';
-        // Push current local codes immediately
-        const list = Codes.getCodes();
-        if (list.length) {
-          status.innerHTML += '<div class="alert alert-info mt-2 mb-0"><i class="bi bi-arrow-up-circle"></i> Push ' + list.length + ' kode lokal ke gh-pages...</div>';
-          const r = await window.GithubSync.pushIfConfigured(list, 'initial sync after PAT setup');
-          if (r.synced) status.innerHTML += '<div class="alert alert-success mt-2 mb-0"><i class="bi bi-cloud-check"></i> Berhasil push ' + list.length + ' kode. User di device manapun bisa aktivasi sekarang.</div>';
-          else status.innerHTML += '<div class="alert alert-danger mt-2 mb-0"><i class="bi bi-x-circle"></i> Gagal push: ' + U.escapeHtml(r.error || r.reason) + '</div>';
-        }
-        UI.toast('PAT tersimpan dan terverifikasi.');
-        refreshSyncInfo();
-      } else {
-        status.innerHTML = '<div class="alert alert-danger mb-0"><i class="bi bi-x-circle"></i> ' + U.escapeHtml(t.message) + '</div>';
-      }
-    });
-    const btnRevealPat = document.getElementById('btnRevealPat');
-    if (btnRevealPat) btnRevealPat.addEventListener('click', () => {
-      patIn.type = patIn.type === 'password' ? 'text' : 'password';
-    });
-    const btnClearPat = document.getElementById('btnClearPat');
-    if (btnClearPat) btnClearPat.addEventListener('click', async () => {
-      if (!await UI.confirmDialog('Hapus PAT? Auto-sync akan berhenti, kode baru hanya tersimpan di device ini.')) return;
-      window.GithubSync.clearPAT();
-      patIn.value = '';
-      document.getElementById('syncStatus').innerHTML = '<div class="alert alert-secondary mb-0"><i class="bi bi-info-circle"></i> PAT dihapus.</div>';
-      refreshSyncInfo();
-      UI.toast('PAT dihapus.');
-    });
-    const btnPullFromGh = document.getElementById('btnPullFromGh');
-    if (btnPullFromGh) btnPullFromGh.addEventListener('click', async () => {
-      const status = document.getElementById('syncStatus');
-      status.innerHTML = '<div class="alert alert-info mb-0"><i class="bi bi-cloud-download"></i> Tarik kode dari gh-pages...</div>';
-      try {
-        const r = await window.GithubSync.refreshFromPublic();
-        const remote = (r && Array.isArray(r.codes)) ? r.codes : [];
-        if (!remote.length) {
-          status.innerHTML = '<div class="alert alert-warning mb-0"><i class="bi bi-exclamation-triangle"></i> Tidak ada kode di gh-pages atau gagal fetch.</div>';
-          return;
-        }
-        const localCount = Codes.getCodes().length;
-        const ok = await UI.confirmDialog('Ditemukan ' + remote.length + ' kode di gh-pages. Local saat ini: ' + localCount + ' kode.\n\nTimpa daftar lokal dengan data dari gh-pages?\n\n(Aman: data di gh-pages tetap utuh, ini cuma copy ke device ini.)');
-        if (!ok) {
-          status.innerHTML = '<div class="alert alert-secondary mb-0"><i class="bi bi-info-circle"></i> Dibatalkan.</div>';
-          return;
-        }
-        Store.setGlobal(Codes.STORE_KEY, remote);
-        status.innerHTML = '<div class="alert alert-success mb-0"><i class="bi bi-check-circle"></i> Berhasil restore ' + remote.length + ' kode dari gh-pages.</div>';
-        UI.toast('Restore berhasil: ' + remote.length + ' kode.');
-        renderRandomList();
-        refreshSyncInfo();
-      } catch (e) {
-        status.innerHTML = '<div class="alert alert-danger mb-0"><i class="bi bi-x-circle"></i> Gagal: ' + U.escapeHtml(e.message || String(e)) + '</div>';
-      }
-    });
-
-    const btnSyncNow = document.getElementById('btnSyncNow');
-    if (btnSyncNow) btnSyncNow.addEventListener('click', async () => {
-      if (!window.GithubSync.hasPAT()) return UI.toast('Set PAT dulu sebelum push.', 'warning');
-      const status = document.getElementById('syncStatus');
-      const list = Codes.getCodes();
-      // Safety: kalau local kosong / lebih sedikit dari remote, konfirmasi keras dulu.
-      const remoteCount = (window.REMOTE_CODES || []).length;
-      if (list.length === 0 && remoteCount > 0) {
-        const confirmWipe = await UI.confirmDialog(
-          '⚠️ BAHAYA!\n\n' +
-          'Daftar kode lokal di device ini KOSONG (0 kode), tapi di gh-pages ada ' + remoteCount + ' kode.\n\n' +
-          'Push dari device tanpa data akan menggabungkan, tapi kode yang tidak Anda hapus eksplisit akan tetap dipertahankan.\n\n' +
-          'Sebaiknya klik "Tarik dari gh-pages" dulu untuk download data dari cloud, baru push.\n\n' +
-          'Tetap mau push?'
-        );
-        if (!confirmWipe) {
-          status.innerHTML = '<div class="alert alert-secondary mb-0"><i class="bi bi-info-circle"></i> Push dibatalkan untuk mencegah data hilang.</div>';
-          return;
-        }
-      } else if (list.length < remoteCount && remoteCount > 0) {
-        const confirmShrink = await UI.confirmDialog(
-          'ℹ️ Daftar lokal (' + list.length + ' kode) lebih sedikit dari gh-pages (' + remoteCount + ' kode).\n\n' +
-          'Push TIDAK akan menghapus kode di gh-pages — sistem menggabungkan (merge) keduanya. Kode yang hanya ada di gh-pages tetap aman.\n\n' +
-          'Kalau memang ingin menghapus, gunakan tombol Hapus per kode.\n\n' +
-          'Lanjut push sekarang?'
-        );
-        if (!confirmShrink) {
-          status.innerHTML = '<div class="alert alert-secondary mb-0"><i class="bi bi-info-circle"></i> Push dibatalkan.</div>';
-          return;
-        }
-      }
-      status.innerHTML = '<div class="alert alert-info mb-0"><i class="bi bi-arrow-up-circle"></i> Push ' + list.length + ' kode lokal + merge dengan gh-pages...</div>';
-      const r = await window.GithubSync.pushIfConfigured(list, 'manual push from admin', { deletedCodes: (Codes.getDeleted ? Codes.getDeleted() : []) });
-      if (r.synced) {
-        status.innerHTML = '<div class="alert alert-success mb-0"><i class="bi bi-cloud-check"></i> Berhasil push. Total ' + (r.count || list.length) + ' kode di gh-pages. Sinkron di semua device dalam ~30 detik (cache GitHub).</div>';
-        UI.toast('Push berhasil.');
-        refreshSyncInfo();
-      } else if (r.reason === 'remote-unreadable') {
-        status.innerHTML = '<div class="alert alert-warning mb-0"><i class="bi bi-exclamation-triangle"></i> Push dibatalkan: daftar kode di gh-pages tidak bisa dibaca (jaringan/cache). Tidak ada yang diubah. Coba lagi sebentar.</div>';
-      } else {
-        status.innerHTML = '<div class="alert alert-danger mb-0"><i class="bi bi-x-circle"></i> Gagal: ' + U.escapeHtml(r.error || r.reason) + '</div>';
-      }
-    });
-
-    // ===== Inbox Aktivasi (Supabase) =====
-    if (window.SupabaseSync && window.SupabaseSync.isConfigured()) {
-      const card = document.getElementById('cardSupabase');
-      if (card) card.style.display = '';
-      const btnPull = document.getElementById('btnPullSupabase');
-      if (btnPull) btnPull.addEventListener('click', async () => {
-        const st = document.getElementById('supabaseStatus');
-        st.innerHTML = '<span class="text-muted"><i class="bi bi-hourglass-split"></i> Tarik laporan dari Supabase...</span>';
-        try {
-          const r = await window.SupabaseSync.syncAdminInbox();
-          if (r.errors && r.errors.length && r.errors[0] === 'not-configured') {
-            st.innerHTML = '<span class="text-warning">Supabase belum dikonfigurasi.</span>';
-            return;
-          }
-          const parts = [];
-          parts.push('<i class="bi bi-check-circle"></i> Diproses ' + r.processed + ' laporan, merged ke ' + r.merged + ' kode.');
-          if (r.pushed) parts.push(' Auto-push gh-pages dijalankan.');
-          if (r.errors && r.errors.length) parts.push(' Error: ' + r.errors.join('; '));
-          st.innerHTML = '<span class="text-success">' + parts.join('') + '</span>';
-          if (r.merged > 0) renderRandomList();
-        } catch (e) {
-          st.innerHTML = '<span class="text-danger">Gagal: ' + U.escapeHtml(e.message || String(e)) + '</span>';
-        }
-      });
     }
 
     // ===== Tab Kode Tier (Random) =====
@@ -991,49 +783,6 @@
     if (btnRandomXlsx) btnRandomXlsx.addEventListener('click', exportRandomXlsx);
     const btnRandomPrint = document.getElementById('btnRandomPrint');
     if (btnRandomPrint) btnRandomPrint.addEventListener('click', printRandom);
-
-    const btnExport = document.getElementById('btnExportBundle');
-    if (btnExport) btnExport.addEventListener('click', async () => {
-      const aktif = Codes.getCodes().filter(c => !c.usedBy && !c.revoked);
-      if (!aktif.length) return UI.toast('Tidak ada kode aktif untuk di-export.', 'warning');
-      const lines = aktif.map(c => `  { code: '${c.code}', tier: '${(c.tier || 'full')}', note: '' },`).join('\n');
-      const snippet = 'window.BUNDLED_CODES = [\n' + lines + '\n];';
-      // Tampilkan modal copy-paste
-      const modal = document.createElement('div');
-      modal.className = 'modal fade';
-      modal.innerHTML = `
-        <div class="modal-dialog modal-lg modal-dialog-scrollable">
-          <div class="modal-content">
-            <div class="modal-header">
-              <h5 class="modal-title"><i class="bi bi-cloud-arrow-up"></i> Export Bundled Codes</h5>
-              <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
-            </div>
-            <div class="modal-body">
-              <p class="small mb-2">Salin blok di bawah, lalu paste ke file <code>js/data/purchase_default.js</code> di repo, ganti baris <code>window.BUNDLED_CODES = [ ... ];</code>. Commit + push ke <code>gh-pages</code>. Dalam ~1 menit semua device bisa aktivasi pakai kode ini.</p>
-              <p class="small mb-2">Atau kirim blok ini via chat ke Bari, nanti dia yang commit.</p>
-              <textarea class="form-control" rows="14" id="bundleSnippet" style="font-family:'Courier New',monospace;font-size:12px;" readonly>${snippet.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;')}</textarea>
-              <div class="mt-2"><strong>${aktif.length}</strong> kode aktif di-export.</div>
-            </div>
-            <div class="modal-footer">
-              <button class="btn btn-success" id="btnCopyBundle"><i class="bi bi-clipboard"></i> Salin ke Clipboard</button>
-              <button class="btn btn-secondary" data-bs-dismiss="modal">Tutup</button>
-            </div>
-          </div>
-        </div>
-      `;
-      document.body.appendChild(modal);
-      const bsModal = new bootstrap.Modal(modal);
-      bsModal.show();
-      modal.addEventListener('hidden.bs.modal', () => modal.remove());
-      modal.querySelector('#btnCopyBundle').addEventListener('click', async () => {
-        try { await navigator.clipboard.writeText(snippet); UI.toast('Snippet tersalin.'); }
-        catch (_) {
-          modal.querySelector('#bundleSnippet').select();
-          document.execCommand('copy');
-          UI.toast('Snippet tersalin (fallback).');
-        }
-      });
-    });
 
     // Pencarian di tab Kode Tier (live filter saat mengetik).
     const kodeFilterEl = document.getElementById('kodeFilter');

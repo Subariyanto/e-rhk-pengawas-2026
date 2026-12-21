@@ -49,7 +49,7 @@
 
     UI.shell('Kelola Akun', `
       ${UI.adminHeader('akun', 'server')}
-      <h5>Akun Server — Pusat Lisensi</h5>
+      <h5>Akun Server — Server Baru &amp; Legacy</h5>
       <div class="alert alert-light border mb-3">
         <i class="bi bi-cloud-check text-primary"></i>
         Panel ini mengelola <strong>akun & kode</strong> di <em>Pusat Lisensi</em> (model <strong>1 kode = 1 akun</strong>).
@@ -227,11 +227,11 @@
                 <td class="small text-muted">${fmt(a.last_login_at)}</td>
                 <td class="small text-muted">${fmt(a.created_at)}</td>
                 <td class="text-end">
-                  ${a.status === 'active'
+                  ${a.read_only ? '<span class="badge bg-info text-dark" title="Akun server baru; tindakan server lama tidak diterapkan ke akun ini">Server baru · hanya lihat</span>' : `                  ${a.status === 'active'
                     ? `<button class="btn btn-sm btn-outline-warning" data-revoke="${U.escapeHtml(a.id)}" title="Cabut akun">🚫</button>`
                     : `<button class="btn btn-sm btn-outline-success" data-reactivate="${U.escapeHtml(a.id)}" title="Aktifkan kembali">✅</button>`}
                   <button class="btn btn-sm btn-outline-secondary" data-reset="${U.escapeHtml(a.id)}" data-username="${U.escapeHtml(a.username)}" title="Reset password">🔑</button>
-                  <button class="btn btn-sm btn-outline-danger" data-del="${U.escapeHtml(a.id)}" title="Hapus akun (kode bebas dipakai lagi)">🗑️</button>
+                  <button class="btn btn-sm btn-outline-danger" data-del="${U.escapeHtml(a.id)}" title="Hapus akun (kode bebas dipakai lagi)">🗑️</button>`}
                 </td>
               </tr>`).join('')}
           </tbody>

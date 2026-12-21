@@ -137,7 +137,7 @@
 
         <div id="tabAkun"${akunView ? '' : ' hidden'}>
           <div class="card mb-3"><div class="card-body">
-            <h5 class="card-title mb-2"><i class="bi bi-people"></i> Akun Server — Pusat Lisensi (ringkasan)</h5>
+            <h5 class="card-title mb-2"><i class="bi bi-people"></i> Akun Server — Server Baru &amp; Legacy (ringkasan)</h5>
             <p class="small text-muted mb-2">Akun pengawas di <strong>Pusat Lisensi</strong> (model <strong>1 kode = 1 akun</strong>). Akun di sini bisa <strong>login dari perangkat mana pun</strong>. Butuh <strong>Admin Key</strong> — isi sekali di tab <em>Kode Aktivasi</em>.</p>
             <div class="d-flex flex-wrap gap-2 align-items-end">
               <div class="flex-grow-1" style="min-width:240px;">
@@ -147,7 +147,7 @@
               <button class="btn btn-sm btn-primary" id="btnAkunLoad"><i class="bi bi-arrow-clockwise"></i> Muat Data</button>
               <button class="btn btn-sm btn-outline-secondary" id="btnAkunOpenFull"><i class="bi bi-box-arrow-up-right"></i> Panel Lengkap</button>
             </div>
-            <div class="form-text">Panel lengkap (statistik akun + daftar kode server) ada di bagian <strong>Akun Server — Pusat Lisensi</strong> di atas. Key disimpan lokal di perangkat admin Anda.</div>
+            <div class="form-text">Panel lengkap (statistik akun + daftar kode server) ada di bagian <strong>Akun Server — Server Baru &amp; Legacy</strong> di atas. Key disimpan lokal di perangkat admin Anda.</div>
           </div></div>
 
           <div id="akunStats" class="mb-2"></div>
@@ -873,11 +873,11 @@
                   <td>${U.escapeHtml(a.tier || '-')}</td>
                   <td class="small text-muted">${fmtWaktu(a.last_login_at)}</td>
                   <td class="text-end text-nowrap">
-                    ${a.status === 'active'
+                  ${a.read_only ? '<span class="badge bg-info text-dark" title="Akun server baru; tindakan server lama tidak diterapkan ke akun ini">Server baru · hanya lihat</span>' : `                    ${a.status === 'active'
                       ? `<button class="btn btn-sm btn-outline-warning" data-ak-revoke="${U.escapeHtml(a.id)}" title="Cabut akun">🚫</button>`
                       : `<button class="btn btn-sm btn-outline-success" data-ak-reactivate="${U.escapeHtml(a.id)}" title="Aktifkan kembali">✅</button>`}
                     <button class="btn btn-sm btn-outline-secondary" data-ak-reset="${U.escapeHtml(a.id)}" data-username="${U.escapeHtml(a.username)}" title="Reset password">🔑</button>
-                    <button class="btn btn-sm btn-outline-danger" data-ak-del="${U.escapeHtml(a.id)}" title="Hapus akun (kode bebas dipakai lagi)">🗑️</button>
+                    <button class="btn btn-sm btn-outline-danger" data-ak-del="${U.escapeHtml(a.id)}" title="Hapus akun (kode bebas dipakai lagi)">🗑️</button>`}
                   </td>
                 </tr>`).join('')}
               </tbody>
@@ -932,6 +932,7 @@
           return;
         }
         accounts = res.accounts || [];
+        if (res.legacyUnavailable) UI.toast('Akun server baru dimuat; server lama belum terjangkau.', 'warning');
         if (stats && stats.success && statsWrap) {
           statsWrap.innerHTML = `
             <div class="row g-2">

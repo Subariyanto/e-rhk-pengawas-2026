@@ -545,8 +545,25 @@
   }
 
   // RPC admin akun (butuh admin key Pusat Lisensi). Dipakai panel Pusat Lisensi.
-  function adminListAccounts(adminKey, appSlug) {
-    return callPusatRpc('admin_list_accounts', { p_admin_key: adminKey, p_app_slug: appSlug || PUSAT_APP_SLUG });
+  // Merge directory only; VPS rows stay read-only until mutation APIs are migrated.
+  async function adminListAccounts(adminKey, appSlug) {
+    if (!adminKey) return { success: false, reason: 'no_admin_key' };
+    const [v, legacy] = await Promise.all([
+      vpsPost('/functions/v1/erhk-admin-directory', { admin_key: adminKey }),
+      callPusatRpc('admin_list_accounts', { p_admin_key: adminKey, p_app_slug: appSlug || PUSAT_APP_SLUG }),
+    ]);
+    const current = v.data;
+    if (!v.httpOk || !current || current.success !== true) {
+      return { success: false, reason: (current && current.reason) || 'network_error' };
+    }
+    const accounts = (current.accounts || []).map(a => ({ ...a, source: 'vps', read_only: true }));
+    const names = new Set(accounts.map(a => String(a.username || '').toLowerCase()));
+    if (legacy && legacy.success === true) {
+      (legacy.accounts || []).forEach(a => {
+        if (!names.has(String(a.username || '').toLowerCase())) accounts.push({ ...a, source: 'legacy' });
+      });
+    }
+    return { success: true, accounts, legacyUnavailable: !(legacy && legacy.success === true) };
   }
   function adminRevokeAccount(adminKey, accountId) {
     return callPusatRpc('admin_revoke_account', { p_admin_key: adminKey, p_account_id: accountId });
@@ -562,8 +579,13 @@
       p_admin_key: adminKey, p_account_id: accountId, p_new_password_hash: newHash,
     });
   }
-  function adminGetAccountStats(adminKey, appSlug) {
-    return callPusatRpc('admin_get_account_stats', { p_admin_key: adminKey, p_app_slug: appSlug || PUSAT_APP_SLUG });
+  async function adminGetAccountStats(adminKey, appSlug) {
+    const r = await adminListAccounts(adminKey, appSlug);
+    if (!r.success) return r;
+    return { success: true, total_accounts: r.accounts.length,
+      active_accounts: r.accounts.filter(a => a.status === 'active').length,
+      revoked_accounts: r.accounts.filter(a => a.status !== 'active').length,
+      codes_with_account: new Set(r.accounts.map(a => a.license_code).filter(Boolean)).size };
   }
 
   // Daftar kode + status aktivasi (username pemakai, nama, login terakhir).

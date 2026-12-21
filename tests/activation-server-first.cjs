@@ -46,6 +46,13 @@ const click=id=>node(id).handlers.click();
  {code:'FULL-REVOKED-USED',tier:'full',revoked:true,usedBy:'user-test'}
  ];
  ctx.Page.AdminAktivasi();
+ const table = node('randomList').innerHTML;
+ assert.match(table,/<th>Status<\/th>\s*<th>Penerbitan<\/th>/);
+ for (const [code,label] of [['FULL-UNUSED-ALPHA','Belum Dipakai'],['FULL-USED-BETA','Sudah Diaktivasi'],['FULL-REVOKED-GAMMA','Dicabut'],['FULL-REVOKED-USED','Dicabut']]) {
+  const row=table.split('<tr>').find(r=>r.includes(code));
+  assert.match(row,new RegExp('>'+label+'<'));
+  assert.match(row,/Belum dikonfirmasi server/);
+ }
  assert.match(output,/id="kodeStatusFilter"/);
  for (const [value,expected] of [['unused',['FULL-UNUSED-ALPHA']],['activated',['FULL-USED-BETA']],['revoked',['FULL-REVOKED-GAMMA','FULL-REVOKED-USED']],['',records.map(c=>c.code)]]) {
   node('kodeStatusFilter').value=value;node('kodeStatusFilter').handlers.change();

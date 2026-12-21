@@ -350,7 +350,7 @@
     }
 
     function kodeHaystack(c) {
-      const status = c.revoked ? 'DICABUT REVOKED' : (c.usedBy ? 'TERPAKAI DIPAKAI USED' : 'AKTIF TERSEDIA ACTIVE');
+      const status = c.revoked ? 'DICABUT REVOKED' : (c.usedBy ? 'SUDAH DIAKTIVASI TERPAKAI DIPAKAI USED' : 'BELUM DIPAKAI AKTIF TERSEDIA ACTIVE');
       return [c.code, c.tier === 'trial' ? 'TRIAL' : 'FULL', status, ownerLabel(c), c.note,
         c.ownerName, c.ownerNip, c.ownerEmail, c.usedBy].filter(Boolean).join(' ');
     }
@@ -411,6 +411,7 @@
               <th style="min-width:18rem;">Kode</th>
               <th>Tier</th>
               <th>Status</th>
+              <th>Penerbitan</th>
               <th>Pemilik (Akun)</th>
               <th style="min-width:12rem;">Catatan / Pemilik</th>
               <th>Tanggal</th>
@@ -424,9 +425,11 @@
                   : '<span class="badge bg-success">FULL</span>';
                 let status;
                 if (c.revoked) status = '<span class="badge bg-danger">Dicabut</span>';
-                else if (c.usedBy) status = '<span class="badge bg-secondary">Terpakai</span>';
-                else if (c.serverPublishedAt) status = '<span class="badge bg-success-subtle text-success border border-success">Terbit di server</span>';
-                else status = '<span class="badge bg-warning text-dark">Belum dikonfirmasi server</span>';
+                else if (c.usedBy) status = '<span class="badge bg-secondary">Sudah Diaktivasi</span>';
+                else status = '<span class="badge bg-success-subtle text-success border border-success">Belum Dipakai</span>';
+                const publication = c.serverPublishedAt
+                  ? '<span class="badge bg-success-subtle text-success border border-success">Terbit di server</span>'
+                  : '<span class="badge bg-warning text-dark">Belum dikonfirmasi server</span>';
                 let usedBy = '-';
                 if (c.usedBy) { usedBy = U.escapeHtml(ownerLabel(c)); }
                 const noteText = c.note ? U.escapeHtml(c.note) : '<span class="text-muted fst-italic">— belum diisi —</span>';
@@ -451,6 +454,7 @@
                   <td style="font-family:'Courier New',monospace;font-weight:600;letter-spacing:.05em;">${U.escapeHtml(c.code)}</td>
                   <td>${tierBadge}</td>
                   <td>${status}</td>
+                  <td>${publication}</td>
                   <td class="small">${usedBy}</td>
                   <td class="small">${noteText}</td>
                   <td class="small text-muted">${tgl}</td>
@@ -642,9 +646,9 @@
       const lines = [head.join(',')];
       list.forEach((c, i) => {
         const tier = (c.tier || 'full').toUpperCase();
-        let status = 'Aktif';
+        let status = 'Belum Dipakai';
         if (c.revoked) status = 'Dicabut';
-        else if (c.usedBy) status = 'Terpakai';
+        else if (c.usedBy) status = 'Sudah Diaktivasi';
         let usedBy = '';
         if (c.usedBy) { usedBy = ownerLabel(c); }
         const cols = [
@@ -680,9 +684,9 @@
       headerRow.height = 22;
       list.forEach((c, i) => {
         const tier = (c.tier || 'full').toUpperCase();
-        let status = 'Aktif';
+        let status = 'Belum Dipakai';
         if (c.revoked) status = 'Dicabut';
-        else if (c.usedBy) status = 'Terpakai';
+        else if (c.usedBy) status = 'Sudah Diaktivasi';
         let usedBy = '';
         if (c.usedBy) { usedBy = ownerLabel(c); }
         ws.addRow([
@@ -702,8 +706,8 @@
         const statusCell = row.getCell(4);
         const status = String(statusCell.value || '').toLowerCase();
         let bgColor = null;
-        if (status === 'aktif') bgColor = 'FFE8F5E9';
-        else if (status === 'terpakai') bgColor = 'FFF1F3F5';
+        if (status === 'belum dipakai') bgColor = 'FFE8F5E9';
+        else if (status === 'sudah diaktivasi') bgColor = 'FFF1F3F5';
         else if (status === 'dicabut') bgColor = 'FFFFEBEE';
         if (bgColor) {
           row.eachCell((cell) => {
@@ -741,8 +745,8 @@
       // Sheet ringkasan
       const ws2 = wb.addWorksheet('Ringkasan');
       ws2.addRow(['Total kode', list.length]);
-      ws2.addRow(['Aktif', list.filter(c => !c.usedBy && !c.revoked).length]);
-      ws2.addRow(['Terpakai', list.filter(c => c.usedBy).length]);
+      ws2.addRow(['Belum Dipakai', list.filter(c => !c.usedBy && !c.revoked).length]);
+      ws2.addRow(['Sudah Diaktivasi', list.filter(c => c.usedBy && !c.revoked).length]);
       ws2.addRow(['Dicabut', list.filter(c => c.revoked).length]);
       ws2.addRow(['FULL', list.filter(c => (c.tier || 'full') === 'full').length]);
       ws2.addRow(['TRIAL', list.filter(c => c.tier === 'trial').length]);
@@ -761,15 +765,15 @@
       const w = window.open('', '_blank');
       const rowsHtml = list.map((c, i) => {
         const tier = (c.tier || 'full').toUpperCase();
-        let status = 'Aktif';
+        let status = 'Belum Dipakai';
         if (c.revoked) status = 'Dicabut';
-        else if (c.usedBy) status = 'Terpakai';
+        else if (c.usedBy) status = 'Sudah Diaktivasi';
         let usedBy = '-';
         if (c.usedBy) { usedBy = U.escapeHtml(ownerLabel(c)); }
         return `<tr><td>${i + 1}</td><td class="kode">${U.escapeHtml(c.code)}</td><td>${tier}</td><td>${status}</td><td>${usedBy}</td><td>${U.escapeHtml(c.note || '')}</td><td>${c.createdAt ? c.createdAt.slice(0, 10) : ''}</td><td>${c.usedAt ? c.usedAt.slice(0, 10) : ''}</td></tr>`;
       }).join('');
       const aktif = list.filter(c => !c.usedBy && !c.revoked).length;
-      const dipakai = list.filter(c => c.usedBy).length;
+      const dipakai = list.filter(c => c.usedBy && !c.revoked).length;
       const dicabut = list.filter(c => c.revoked).length;
       w.document.write(`<!doctype html><html><head><meta charset="utf-8"><title>Daftar Kode Aktivasi Random</title>
         <style>
@@ -783,7 +787,7 @@
           @media print{ .noprint{display:none;} body{padding:8px;} }
         </style></head><body>
         <h2>Daftar Kode Aktivasi Random e-RHK Pengawas Madrasah 2026</h2>
-        <div class="sub">Pokjawas Kab. Jember &mdash; ${U.fmtTanggal ? U.fmtTanggal(new Date()) : new Date().toLocaleDateString('id-ID')} &mdash; Total: ${list.length} (Aktif: ${aktif}, Terpakai: ${dipakai}, Dicabut: ${dicabut})</div>
+        <div class="sub">Pokjawas Kab. Jember &mdash; ${U.fmtTanggal ? U.fmtTanggal(new Date()) : new Date().toLocaleDateString('id-ID')} &mdash; Total: ${list.length} (Belum Dipakai: ${aktif}, Sudah Diaktivasi: ${dipakai}, Dicabut: ${dicabut})</div>
         <table><thead><tr>
           <th>No</th><th>Kode</th><th>Tier</th><th>Status</th><th>Pemilik (Akun)</th><th>Catatan / Pemilik</th><th>Dibuat</th><th>Dipakai</th>
         </tr></thead><tbody>${rowsHtml}</tbody></table>

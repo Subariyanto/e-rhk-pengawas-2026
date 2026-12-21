@@ -246,7 +246,8 @@
       "usedBy": null,
       "usedAt": null,
       "revoked": false,
-      "note": "Widodo"
+      "note": "Widodo",
+      "serverPublishedAt": "2026-12-21T02:01:00.276Z"
     },
     {
       "code": "FULL-AQ22-LPAU-WYWX",
@@ -1222,5 +1223,5 @@
       "serverPublishedAt": "2026-12-21T01:58:42.983Z"
     }
   ],
-  "updatedAt": "2026-12-21T02:00:54.558Z"
+  "updatedAt": "2026-12-21T02:01:01.728Z"
 }

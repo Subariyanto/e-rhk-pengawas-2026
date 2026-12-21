@@ -974,7 +974,8 @@
       "createdAt": "2026-06-12T16:08:12.383Z",
       "usedBy": null,
       "usedAt": null,
-      "revoked": false
+      "revoked": false,
+      "serverPublishedAt": "2026-12-21T02:20:21.914Z"
     },
     {
       "code": "FULL-URCA-2N8M-8CRT",
@@ -1286,5 +1287,5 @@
       "serverPublishedAt": "2026-12-21T01:58:42.983Z"
     }
   ],
-  "updatedAt": "2026-12-21T02:20:20.317Z"
+  "updatedAt": "2026-12-21T02:20:24.201Z"
 }

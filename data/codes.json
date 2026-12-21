@@ -660,7 +660,8 @@
       "usedBy": null,
       "usedAt": null,
       "revoked": false,
-      "note": "Nunuk"
+      "note": "Nunuk",
+      "serverPublishedAt": "2026-12-21T02:17:50.650Z"
     },
     {
       "code": "FULL-KZXH-AVL3-TR5E",
@@ -1260,5 +1261,5 @@
       "serverPublishedAt": "2026-12-21T01:58:42.983Z"
     }
   ],
-  "updatedAt": "2026-12-21T02:17:47.194Z"
+  "updatedAt": "2026-12-21T02:17:52.066Z"
 }

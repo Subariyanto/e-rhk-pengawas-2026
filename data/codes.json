@@ -1122,7 +1122,8 @@
       "createdAt": "2026-06-12T16:08:23.805Z",
       "usedBy": null,
       "usedAt": null,
-      "revoked": false
+      "revoked": false,
+      "serverPublishedAt": "2026-12-21T02:20:54.085Z"
     },
     {
       "code": "FULL-Z4TE-Y387-VSW9",
@@ -1294,5 +1295,5 @@
       "serverPublishedAt": "2026-12-21T01:58:42.983Z"
     }
   ],
-  "updatedAt": "2026-12-21T02:20:51.783Z"
+  "updatedAt": "2026-12-21T02:20:56.178Z"
 }

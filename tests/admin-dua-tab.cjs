@@ -32,7 +32,7 @@ function checkTabs(active) {
  assert.match(output,/<div id="tabAkun" hidden>/);assert.match(output,/<div id="tabRandom">/);
  assert.match(output,/<details[^>]*id="tabSync">/);
  for (const id of ['btnGenFull','btnGenTrial','btnGen10Full','btnGen10Trial','btnClearUsed','btnSavePat','btnPullFromGh','btnSyncNow','btnRegistryAdd','btnRegistryClear','xlsIn','btnAkunLoad','btnAkunOpenFull','btnRandomExportCsv','btnRandomExportXlsx','btnRandomPrint','btnExportBundle']) assert.ok(node(id).handlers.click || node(id).handlers.change, id+' handler retained');
- assert.equal(mutations,0);await node('btnGenFull').handlers.click();assert.equal(mutations,1);assert.equal(generated[0].tier,'full');
+ assert.equal(mutations,0);await node('btnGenFull').handlers.click();assert.equal(mutations,0);assert.equal(generated.length,0); // No Admin Key: never issue a local-only active code.
  ctx.location.hash='#/admin/aktivasi?view=akun';ctx.Page.AdminAktivasi();checkTabs('Kelola Akun');
  assert.match(output,/<div id="tabRandom" hidden>/);assert.match(output,/<div id="tabAkun">/);
  node('btnAkunOpenFull').handlers.click();assert.equal(ctx.location.hash,'#/admin/akun-server');

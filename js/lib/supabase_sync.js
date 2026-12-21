@@ -588,7 +588,7 @@
     });
     if (res.netError) return { success: null, reason: 'network_error' };
     const d = res.data || {};
-    if (!d.ok) return { success: false, reason: d.error || ('http_' + res.status) };
+    if (!res.httpOk || d.ok !== true) return { success: false, reason: d.error || ('http_' + res.status) };
     return { success: true, count: d.count, skipped_used: d.skipped_used || [], reason: 'ok' };
   }
 
@@ -599,8 +599,9 @@
   // Daftarkan satu kode eksplisit (format persis dari panel, mis. FULL-XXXX-XXXX-XXXX).
   async function adminRegisterCode(adminKey, code, appSlug, tier, recipient, appName) {
     if (!adminKey) return { success: false, reason: 'no_admin_key' };
-    legacyBestEffort(legacyRegisterCode(adminKey, code, appSlug, tier, recipient, appName));
-    return vpsAdminCodes(adminKey, 'register', [code], tier);
+    const result = await vpsAdminCodes(adminKey, 'register', [code], tier);
+    if (result.success === true) legacyBestEffort(legacyRegisterCode(adminKey, code, appSlug, tier, recipient, appName));
+    return result;
   }
   async function legacyRegisterCode(adminKey, code, appSlug, tier, recipient, appName) {
     const r = await callPusatRpc('admin_register_code', {
@@ -618,8 +619,9 @@
   // Daftarkan banyak kode sekaligus (batch).
   async function adminRegisterCodes(adminKey, codes, appSlug, tier, appName) {
     if (!adminKey) return { success: false, reason: 'no_admin_key' };
-    legacyBestEffort(legacyRegisterCodes(adminKey, codes, appSlug, tier, appName));
-    return vpsAdminCodes(adminKey, 'register', Array.isArray(codes) ? codes : [], tier);
+    const result = await vpsAdminCodes(adminKey, 'register', Array.isArray(codes) ? codes : [], tier);
+    if (result.success === true) legacyBestEffort(legacyRegisterCodes(adminKey, codes, appSlug, tier, appName));
+    return result;
   }
   async function legacyRegisterCodes(adminKey, codes, appSlug, tier, appName) {
     const r = await callPusatRpc('admin_register_codes', {

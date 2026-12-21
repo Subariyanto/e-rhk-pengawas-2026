@@ -34,7 +34,7 @@
     }
     try {
       const r = await SupabaseSync.adminRegisterCode(key, code, SupabaseSync.APP_SLUG, tier || 'pro');
-      if (r && r.success) return { ok: true, existed: !!r.existed, reason: r.reason };
+      if (r && r.success === true) return { ok: true, existed: !!r.existed, reason: r.reason };
       return { ok: false, reason: (r && r.reason) || 'error' };
     } catch (e) { return { ok: false, reason: e.message }; }
   }
@@ -46,7 +46,7 @@
     }
     try {
       const r = await SupabaseSync.adminRegisterCodes(key, codes, SupabaseSync.APP_SLUG, tier || 'pro');
-      if (r && r.success) return { ok: true, count: r.count, reason: r.reason };
+      if (r && r.success === true) return { ok: true, count: r.count, reason: r.reason };
       return { ok: false, reason: (r && r.reason) || 'error' };
     } catch (e) { return { ok: false, reason: e.message }; }
   }
@@ -74,8 +74,8 @@
       <div class="tab-content">
         <div id="tabRandom"${akunView ? ' hidden' : ''}>
           <div class="card mb-3 border-success"><div class="card-body">
-            <h5 class="card-title mb-2"><i class="bi bi-cloud-upload text-success"></i> Terbitkan Kode ke Server (cross-device)</h5>
-            <p class="small text-muted mb-2">Isi <strong>Admin Key Pusat Lisensi</strong> sekali saja di perangkat ini. Setelah itu, setiap kode yang Anda <em>generate</em> di bawah otomatis terdaftar ke server, sehingga pengawas bisa langsung <strong>login dari HP</strong> (tanpa lapor manual / tanpa set PAT dulu).</p>
+            <h5 class="card-title mb-2"><i class="bi bi-cloud-upload text-success"></i> Koneksi Server Aktivasi (cukup sekali)</h5>
+            <p class="small text-muted mb-2">Isi <strong>Admin Key</strong> sekali di perangkat ini. Selanjutnya cukup <strong>Buat Kode → Salin → Bagikan</strong>. Kode baru hanya disimpan setelah server mengonfirmasi. Tidak perlu PAT, export bundled, atau push GitHub untuk menerbitkan kode.</p>
             <div class="row g-2 align-items-end">
               <div class="col-md-8">
                 <label class="form-label small mb-1">Admin Key Pusat Lisensi</label>
@@ -89,18 +89,19 @@
           </div></div>
 
           <div class="card mb-3"><div class="card-body">
-            <h5 class="card-title mb-2"><i class="bi bi-shuffle"></i> Generate Kode Random (TRIAL / FULL)</h5>
+            <h5 class="card-title mb-2"><i class="bi bi-shuffle"></i> Buat Kode Aktivasi</h5>
             <p class="small text-muted mb-3">Format <code>PREFIX-XXXX-XXXX-XXXX</code>. Terikat ke <strong>1 AKUN (NIP/email)</strong>, bukan 1 perangkat — akun yang sama bisa dipakai dari perangkat mana pun. Cocok untuk lisensi yang dijual via WhatsApp.</p>
             <div class="d-flex flex-wrap gap-2">
-              <button class="btn btn-success btn-sm" id="btnGenFull"><i class="bi bi-plus-circle"></i> 1 Kode FULL</button>
+              <button class="btn btn-success btn-sm" id="btnGenFull"><i class="bi bi-plus-circle"></i> Buat 1 Kode FULL</button>
               <button class="btn btn-outline-success btn-sm" id="btnGen10Full"><i class="bi bi-collection"></i> 10 Kode FULL</button>
-              <button class="btn btn-warning btn-sm" id="btnGenTrial"><i class="bi bi-plus-circle"></i> 1 Kode TRIAL</button>
+              <button class="btn btn-warning btn-sm" id="btnGenTrial"><i class="bi bi-plus-circle"></i> Buat 1 Kode TRIAL</button>
               <button class="btn btn-outline-warning btn-sm" id="btnGen10Trial"><i class="bi bi-collection"></i> 10 Kode TRIAL</button>
               <button class="btn btn-outline-secondary btn-sm ms-auto" id="btnClearUsed"><i class="bi bi-eraser"></i> Hapus Kode Terpakai/Cabut</button>
             </div>
-            <div class="alert alert-warning mt-3 small mb-0">
-              <i class="bi bi-exclamation-triangle"></i> <strong>Penting (cross-device):</strong> Kode terikat ke <strong>akun</strong> (NIP/email), bukan perangkat. Supaya user bisa aktivasi/masuk dari HP / device lain, daftar kode harus ter-deploy ke gh-pages: pakai <strong>PAT + Sinkronisasi</strong> (otomatis), atau <strong>📤 Export untuk Bundled</strong> lalu paste ke <code>js/data/purchase_default.js</code> → commit + push gh-pages.
+            <div class="alert alert-light border mt-3 small mb-0">
+              <strong>Alur sederhana:</strong> buat kode, tunggu konfirmasi server, lalu salin atau bagikan. Untuk kode lama berstatus <strong>Belum dikonfirmasi server</strong>, klik <strong>Terbitkan</strong> pada barisnya. Kode lama tidak dihapus atau diganti.
             </div>
+            <div id="kodePublishStatus" class="mt-2" role="status" aria-live="polite"></div>
             <div class="alert alert-info mt-2 small mb-0">
               <i class="bi bi-key"></i> Kode <strong>master</strong> (selalu aktif, diverifikasi server):
               <span class="text-muted">hubungi pengelola untuk kodenya.</span>
@@ -109,7 +110,7 @@
           </div></div>
           <div class="card"><div class="card-body">
             <div class="d-flex justify-content-between align-items-center mb-2 flex-wrap gap-2">
-              <h6 class="mb-0"><i class="bi bi-list-check"></i> Daftar Kode Random — penyimpanan browser ini</h6>
+              <h6 class="mb-0"><i class="bi bi-list-check"></i> Daftar Kode Aktivasi</h6>
               <div class="d-flex flex-wrap gap-2">
                 <button class="btn btn-sm btn-outline-success" id="btnRandomExportCsv"><i class="bi bi-filetype-csv"></i> Export CSV</button>
                 <button class="btn btn-sm btn-outline-success" id="btnRandomExportXlsx"><i class="bi bi-file-earmark-excel"></i> Export Excel</button>
@@ -148,7 +149,7 @@
               <div class="col-md-9">
                 <label class="form-label">GitHub Personal Access Token</label>
                 <input id="patIn" class="form-control" type="password" placeholder="github_pat_..." autocomplete="off" />
-                <div class="form-text">Disimpan di localStorage admin's-browser saja. Tidak diupload ke server.</div>
+                <div class="form-text">Disimpan di localStorage browser admin saja. Tidak diupload ke server.</div>
               </div>
               <div class="col-md-3 d-grid">
                 <button class="btn btn-success" id="btnSavePat"><i class="bi bi-shield-check"></i> Simpan + Test</button>
@@ -617,7 +618,8 @@
                 let status;
                 if (c.revoked) status = '<span class="badge bg-danger">Dicabut</span>';
                 else if (c.usedBy) status = '<span class="badge bg-secondary">Terpakai</span>';
-                else status = '<span class="badge bg-success-subtle text-success border border-success">Aktif</span>';
+                else if (c.serverPublishedAt) status = '<span class="badge bg-success-subtle text-success border border-success">Terbit di server</span>';
+                else status = '<span class="badge bg-warning text-dark">Belum dikonfirmasi server</span>';
                 let usedBy = '-';
                 if (c.usedBy) { usedBy = U.escapeHtml(ownerLabel(c)); }
                 const noteText = c.note ? U.escapeHtml(c.note) : '<span class="text-muted fst-italic">— belum diisi —</span>';
@@ -630,8 +632,9 @@
                     <button class="btn btn-sm btn-outline-danger" data-del="${U.escapeHtml(c.code)}" title="Hapus"><i class="bi bi-trash"></i></button>
                   `
                   : `
-                    <button class="btn btn-sm btn-outline-secondary" data-copy="${U.escapeHtml(c.code)}" title="Salin Kode"><i class="bi bi-clipboard"></i></button>
-                    <button class="btn btn-sm btn-outline-success" data-wa="${U.escapeHtml(c.code)}" title="Kirim via WhatsApp"><i class="bi bi-whatsapp"></i></button>
+                    ${!c.serverPublishedAt ? `<button class="btn btn-sm btn-success" data-publish="${U.escapeHtml(c.code)}">Terbitkan</button>` : ''}
+                    <button class="btn btn-sm btn-outline-secondary" data-copy="${U.escapeHtml(c.code)}" title="Salin Kode" ${!c.serverPublishedAt ? 'disabled' : ''}><i class="bi bi-clipboard"></i></button>
+                    <button class="btn btn-sm btn-outline-success" data-wa="${U.escapeHtml(c.code)}" title="Kirim via WhatsApp" ${!c.serverPublishedAt ? 'disabled' : ''}><i class="bi bi-whatsapp"></i></button>
                     <button class="btn btn-sm btn-outline-primary" data-note="${U.escapeHtml(c.code)}" title="Edit Catatan/Pemilik"><i class="bi bi-pencil"></i></button>
                     <button class="btn btn-sm btn-outline-warning" data-revoke="${U.escapeHtml(c.code)}" title="Cabut"><i class="bi bi-slash-circle"></i></button>
                     <button class="btn btn-sm btn-outline-danger" data-del="${U.escapeHtml(c.code)}" title="Hapus"><i class="bi bi-trash"></i></button>
@@ -659,6 +662,7 @@
         renderRandomList();
       });
 
+      wrap.querySelectorAll('button[data-publish]').forEach(b => b.addEventListener('click', () => publishExisting(b.dataset.publish, b)));
       wrap.querySelectorAll('button[data-copy]').forEach(b => b.addEventListener('click', async () => {
         const c = b.dataset.copy;
         try { await navigator.clipboard.writeText(c); UI.toast('Kode tersalin: ' + c); }
@@ -744,7 +748,7 @@
       if (!akStatus) return;
       const k = getAdminKey();
       akStatus.innerHTML = k
-        ? '<span class="text-success"><i class="bi bi-check-circle"></i> Admin Key tersimpan di perangkat ini — kode baru akan otomatis terdaftar ke server (login HP jalan).</span>'
+        ? '<span class="text-success"><i class="bi bi-check-circle"></i> Admin Key tersimpan. Kode hanya siap dibagikan setelah server mengonfirmasi penerbitan.</span>'
         : '<span class="text-warning"><i class="bi bi-exclamation-triangle"></i> Admin Key belum diisi — kode baru BELUM terdaftar di server (login lintas perangkat belum jalan).</span>';
     }
     if (akInput) akInput.value = getAdminKey();
@@ -755,42 +759,66 @@
       if (!v) { try { localStorage.removeItem(ADMIN_KEY_STORE); } catch (e) {} renderAkStatus(); return UI.toast('Admin Key dihapus dari perangkat ini.', 'info'); }
       try { localStorage.setItem(ADMIN_KEY_STORE, v); } catch (e) {}
       renderAkStatus();
-      UI.toast('Admin Key disimpan. Kode baru akan otomatis terdaftar ke server.', 'success');
+      UI.toast('Admin Key disimpan. Klik Buat Kode untuk menerbitkan ke server.', 'success');
     });
 
-    const btnGenFull = document.getElementById('btnGenFull');
-    if (btnGenFull) btnGenFull.addEventListener('click', async () => {
-      const c = Codes.addNewCode('full');
-      renderRandomList();
-      const s = await registerCodeToServer(c.code, 'pro');
-      if (s.ok) UI.toast('Kode FULL dibuat & terdaftar di server: ' + c.code, 'success');
-      else UI.toast('Kode FULL dibuat: ' + c.code + ' — server: ' + syncReasonMsg(s.reason), getAdminKey() ? 'warning' : 'info');
-    });
-    const btnGenTrial = document.getElementById('btnGenTrial');
-    if (btnGenTrial) btnGenTrial.addEventListener('click', async () => {
-      const c = Codes.addNewCode('trial');
-      renderRandomList();
-      const s = await registerCodeToServer(c.code, 'trial');
-      if (s.ok) UI.toast('Kode TRIAL dibuat & terdaftar di server: ' + c.code, 'success');
-      else UI.toast('Kode TRIAL dibuat: ' + c.code + ' — server: ' + syncReasonMsg(s.reason), getAdminKey() ? 'warning' : 'info');
-    });
-    const btnGen10Full = document.getElementById('btnGen10Full');
-    if (btnGen10Full) btnGen10Full.addEventListener('click', async () => {
-      if (!await UI.confirmDialog('Generate 10 kode FULL random sekaligus?')) return;
-      const arr = Codes.addNewCodesBatch('full', 10);
-      renderRandomList();
-      const s = await registerCodesToServer(arr.map(x => x.code), 'pro');
-      if (s.ok) UI.toast('10 kode FULL dibuat & ' + (s.count || 10) + ' terdaftar di server.', 'success');
-      else UI.toast('10 kode FULL dibuat — server: ' + syncReasonMsg(s.reason), getAdminKey() ? 'warning' : 'info');
-    });
-    const btnGen10Trial = document.getElementById('btnGen10Trial');
-    if (btnGen10Trial) btnGen10Trial.addEventListener('click', async () => {
-      if (!await UI.confirmDialog('Generate 10 kode TRIAL random sekaligus?')) return;
-      const arr = Codes.addNewCodesBatch('trial', 10);
-      renderRandomList();
-      const s = await registerCodesToServer(arr.map(x => x.code), 'trial');
-      if (s.ok) UI.toast('10 kode TRIAL dibuat & ' + (s.count || 10) + ' terdaftar di server.', 'success');
-      else UI.toast('10 kode TRIAL dibuat — server: ' + syncReasonMsg(s.reason), getAdminKey() ? 'warning' : 'info');
+    // Server-first: no local active code, public sync, or success message before acknowledgement.
+    let publishing = false;
+    function publishStatus(message, ok) {
+      const el = document.getElementById('kodePublishStatus');
+      if (el) el.innerHTML = '<div class="alert alert-' + (ok ? 'success' : 'warning') + ' mb-0">' + U.escapeHtml(message) + '</div>';
+      UI.toast(message, ok ? 'success' : 'warning');
+    }
+    async function publishExisting(code, button) {
+      if (publishing) return;
+      const item = Codes.getCodes().find(c => c.code === code);
+      if (!item || item.revoked || item.usedBy) return;
+      if (!getAdminKey()) return publishStatus(syncReasonMsg('no_admin_key'), false);
+      publishing = true;
+      if (button) button.disabled = true;
+      try {
+        const r = await registerCodeToServer(code, item.tier === 'trial' ? 'trial' : 'pro');
+        if (!r.ok) return publishStatus('Belum berhasil diterbitkan: ' + syncReasonMsg(r.reason) + ' Kode tetap disimpan; silakan coba lagi.', false);
+        Codes.saveCodes(Codes.getCodes().map(c => c.code === code ? { ...c, serverPublishedAt: new Date().toISOString() } : c));
+        renderRandomList();
+        publishStatus('Kode berhasil diterbitkan di server: ' + code + '. Silakan salin dan bagikan.', true);
+      } finally { publishing = false; if (button) button.disabled = false; }
+    }
+    async function createPublishedCodes(tier, count) {
+      if (publishing) return;
+      if (!getAdminKey()) return publishStatus(syncReasonMsg('no_admin_key'), false);
+      if (count > 1 && !await UI.confirmDialog('Buat dan terbitkan ' + count + ' kode ' + tier.toUpperCase() + ' ke server?')) return;
+      // Reserve in memory only. Failure must never leave a misleading local active row.
+      const seen = new Set(Codes.getCodes().map(c => c.code));
+      const arr = [];
+      for (let i = 0; i < count; i++) {
+        let code, tries = 0;
+        do { code = Codes.genCode(tier === 'trial' ? 'TRIAL' : 'FULL'); tries++; }
+        while (seen.has(code) && tries < 50);
+        if (seen.has(code)) return publishStatus('Gagal membuat kode unik. Coba lagi.', false);
+        seen.add(code);
+        arr.push({ code, tier, createdAt: new Date().toISOString(), usedBy: null, usedAt: null, revoked: false });
+      }
+      publishing = true;
+      const ids = ['btnGenFull', 'btnGenTrial', 'btnGen10Full', 'btnGen10Trial'];
+      ids.forEach(id => { const b = document.getElementById(id); if (b) b.disabled = true; });
+      try {
+        const r = count === 1
+          ? await registerCodeToServer(arr[0].code, tier === 'trial' ? 'trial' : 'pro')
+          : await registerCodesToServer(arr.map(c => c.code), tier === 'trial' ? 'trial' : 'pro');
+        if (!r.ok) return publishStatus('Kode belum diterbitkan: ' + syncReasonMsg(r.reason) + ' Tidak ada kode baru yang ditandai aktif.', false);
+        const now = new Date().toISOString();
+        Codes.saveCodes(arr.map(c => ({ ...c, serverPublishedAt: now })).concat(Codes.getCodes()));
+        renderRandomList();
+        publishStatus(count === 1 ? 'Kode berhasil diterbitkan di server: ' + arr[0].code + '. Silakan salin dan bagikan.' : count + ' kode berhasil diterbitkan di server. Silakan salin dan bagikan.', true);
+      } finally {
+        publishing = false;
+        ids.forEach(id => { const b = document.getElementById(id); if (b) b.disabled = false; });
+      }
+    }
+    [['btnGenFull', 'full', 1], ['btnGenTrial', 'trial', 1], ['btnGen10Full', 'full', 10], ['btnGen10Trial', 'trial', 10]].forEach(([id, tier, count]) => {
+      const b = document.getElementById(id);
+      if (b) b.addEventListener('click', () => createPublishedCodes(tier, count));
     });
     const btnClearUsed = document.getElementById('btnClearUsed');
     if (btnClearUsed) btnClearUsed.addEventListener('click', async () => {

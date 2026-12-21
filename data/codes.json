@@ -537,7 +537,8 @@
       "createdAt": "2026-06-12T16:08:15.934Z",
       "usedBy": null,
       "usedAt": null,
-      "revoked": false
+      "revoked": false,
+      "serverPublishedAt": "2026-12-21T02:17:16.047Z"
     },
     {
       "code": "FULL-GDVM-H6KV-9L4V",
@@ -1251,5 +1252,5 @@
       "serverPublishedAt": "2026-12-21T01:58:42.983Z"
     }
   ],
-  "updatedAt": "2026-12-21T02:17:15.708Z"
+  "updatedAt": "2026-12-21T02:17:18.746Z"
 }
